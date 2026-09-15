@@ -178,12 +178,14 @@ export function PortfolioPage() {
         <div className="container mx-auto px-6 text-center">
           <h3 className="text-2xl font-display font-bold text-white mb-3">Tem uma nova obra corporativa em mente?</h3>
           <p className="text-white/70 mb-6 max-w-md mx-auto">Nossa equipe de engenharia está pronta para elaborar seu orçamento personalizado.</p>
-          <Link
-            href="/contato"
-            className="inline-flex items-center gap-2 bg-white text-primary font-bold px-8 py-4 rounded-sm hover:bg-white/90 transition-colors"
+          <a
+            href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20o%20engenheiro%20respons%C3%A1vel%20da%20VR%20Lopes."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-white text-primary font-bold px-8 py-4 rounded-full hover:bg-white/90 transition-colors shadow-md"
           >
-            Falar com Engenheiro Responsável
-          </Link>
+            Falar com Engenheiro no WhatsApp
+          </a>
         </div>
       </section>
     </>

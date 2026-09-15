@@ -58,3 +58,9 @@ package-lock.json
 # Local assets
 /attached_assets/
 
+# Local secrets (keep the example files versioned)
+**/.env
+**/.env.local
+**/.env.*.local
+!**/.env.example
+

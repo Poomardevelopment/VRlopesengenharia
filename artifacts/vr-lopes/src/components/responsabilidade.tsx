@@ -33,7 +33,7 @@ export function Responsabilidade() {
             </p>
 
             <p className="text-muted-foreground text-lg leading-relaxed">
-              Através do fomento ativo ao esporte, cultura e inclusão social, a VR Lopes investe no futuro da região, 
+              Através do fomento ativo ao esporte, cultura e inclusão social, investimos no futuro da região, 
               apoiando projetos que geram oportunidades reais para a população local.
             </p>
           </motion.div>

@@ -54,7 +54,7 @@ export function PageHeader({ title, subtitle, breadcrumbs, bgClass = "bg-zinc-90
         >
           <div className="flex items-center gap-3 mb-4">
             <div className="h-[2px] w-10 bg-primary" />
-            <span className="text-primary font-bold uppercase tracking-widest text-xs">VR Lopes LTDA</span>
+            <span className="text-primary font-bold uppercase tracking-widest text-xs">Engenharia & Construção</span>
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white leading-tight">
             {title}

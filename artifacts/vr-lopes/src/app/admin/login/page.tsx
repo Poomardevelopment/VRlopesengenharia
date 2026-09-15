@@ -2,8 +2,9 @@
 
 import { useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { login } from "../actions";
-import { Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ShieldCheck, ArrowRight, Eye, EyeOff, Building2, ArrowLeft, Loader2 } from "lucide-react";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
@@ -30,95 +31,109 @@ export default function AdminLoginPage() {
           router.refresh();
         });
       } else {
-        setError(res.error || "Erro ao realizar login.");
+        setError(res.error || "Senha incorreta ou acesso negado.");
         setLoading(false);
       }
-    } catch (err) {
-      setError("Erro de rede. Tente novamente.");
+    } catch {
+      setError("Erro de conexão. Tente novamente.");
       setLoading(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 flex items-center justify-center px-4 relative overflow-hidden">
-      {/* Background Decorativo */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(220,38,38,0.05),transparent_60%)] pointer-events-none" />
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <main className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-12 relative select-none">
+      {/* Background Decorativo Sutil */}
+      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-60 pointer-events-none" />
 
-      <div className="w-full max-w-md space-y-8 relative z-10">
-        
-        {/* Logo/Cabeçalho */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center p-3.5 bg-primary/10 border border-primary/20 rounded-sm text-primary mb-2">
-            <Lock size={28} />
+      <div className="w-full max-w-md relative z-10">
+        {/* Brand Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-white border border-slate-200 rounded-2xl shadow-sm text-primary mb-4">
+            <Building2 size={28} />
           </div>
-          <h1 className="text-3xl font-display font-bold text-white tracking-tight">Área Administrativa</h1>
-          <p className="text-xs text-white/50 uppercase tracking-widest font-semibold">Acesso Restrito Construtora</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight">
+            VR Lopes Engenharia
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Painel de Controle e Gestão de Obras
+          </p>
         </div>
 
         {/* Card Formulário */}
-        <div className="bg-slate-900 border border-white/10 p-8 rounded-sm shadow-2xl relative">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            
-            <div className="flex flex-col gap-2 relative">
-              <label htmlFor="pass" className="text-xs font-semibold text-white/60 uppercase tracking-wider">
+        <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xl shadow-slate-200/50 p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 mb-6 pb-4 border-b border-slate-100">
+            <ShieldCheck size={16} className="text-primary" />
+            <span>Acesso Restrito</span>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-2">
+              <label htmlFor="pass" className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                 Senha de Acesso
               </label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   id="pass"
-                  placeholder="••••••••••••"
+                  placeholder="Digite sua senha de administrador"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 text-white rounded-sm py-3 pl-4 pr-12 text-sm focus:outline-none focus:border-primary/50 transition-colors"
+                  className="w-full bg-slate-50/70 border border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl py-3 pl-4 pr-11 text-sm focus:outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
                   disabled={loading}
+                  autoFocus
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1"
                   disabled={loading}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             </div>
 
             {error && (
-              <div className="p-3 bg-red-950/40 border border-red-500/20 text-red-300 text-xs rounded-sm leading-relaxed">
-                {error}
+              <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl leading-relaxed font-medium flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                <span>{error}</span>
               </div>
             )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-primary text-white font-bold py-3.5 rounded-sm hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer text-sm"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3.5 px-4 rounded-xl shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/30 disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer text-sm"
             >
               {loading ? (
-                <span>Autenticando...</span>
+                <>
+                  <Loader2 size={17} className="animate-spin" />
+                  <span>Autenticando...</span>
+                </>
               ) : (
                 <>
                   <span>Entrar no Painel</span>
-                  <ArrowRight size={16} />
+                  <ArrowRight size={17} />
                 </>
               )}
             </button>
           </form>
         </div>
 
-        {/* Link de retorno */}
-        <div className="text-center">
-          <a
+        {/* Link de Retorno */}
+        <div className="text-center mt-6">
+          <Link
             href="/"
-            className="text-xs text-white/30 hover:text-white/50 hover:underline transition-all"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary transition-colors"
           >
-            Voltar para o site público
-          </a>
+            <ArrowLeft size={14} />
+            <span>Voltar para o site público</span>
+          </Link>
         </div>
-
       </div>
     </main>
   );
 }
+

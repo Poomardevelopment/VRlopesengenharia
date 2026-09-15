@@ -1,45 +1,58 @@
-# [Project name]
+# VR Lopes Engenharia
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Site institucional da VR Lopes com catálogo público de projetos e um CRUD administrativo protegido por senha.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm run dev` — executa o site Next.js na porta 5173
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Variáveis do site: consulte `artifacts/vr-lopes/.env.example`
+- Migração do CRUD: `artifacts/vr-lopes/supabase/migrations/001_projects.sql`
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Site: Next.js 15, React e Tailwind CSS
+- Persistência: PostgreSQL gerenciado pelo Supabase
+- Validação: Zod no servidor
+- O artefato Express permanece apenas como scaffold/health check e não participa do CRUD
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Modelo compartilhado: `artifacts/vr-lopes/src/data/project.ts`
+- Validação: `artifacts/vr-lopes/src/lib/project-validation.ts`
+- Repositório Supabase: `artifacts/vr-lopes/src/lib/projects.ts`
+- Autenticação: `artifacts/vr-lopes/src/app/admin/actions.ts`
+- CRUD: `artifacts/vr-lopes/src/app/admin/project-actions.ts`
+- Guia operacional: `artifacts/vr-lopes/ADMIN_BACKEND.md`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- `/projetos` e `/admin` usam a mesma tabela `projects`; não manter coleções paralelas.
+- O CRUD roda em Server Actions do Next, sem duplicar endpoints no Express.
+- A chave `service_role` do Supabase é server-only; acesso direto de `anon` e `authenticated` é revogado.
+- A sessão administrativa é assinada, HttpOnly e expira em 12 horas.
+- Dados de entrada são revalidados no servidor antes de qualquer mutação.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Site institucional e catálogo filtrável de projetos.
+- Painel administrativo com criação, edição, listagem e exclusão de projetos.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Manter o painel simples: apenas CRUD de projetos e autenticação por uma senha.
+- Não adicionar contas, papéis ou recursos administrativos especulativos.
+- Segurança deve ser pragmática, mas real e aplicada no servidor.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Nunca definir uma senha administrativa padrão no código.
+- Nunca prefixar a chave `service_role` com `NEXT_PUBLIC_`.
+- Em produção, a ausência de Supabase resulta em catálogo vazio; o fallback estático é apenas local.
+- O limitador de login atual é por processo. Em deploy horizontal, usar um limitador compartilhado.
 
 ## Pointers
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Consulte `artifacts/vr-lopes/ADMIN_BACKEND.md` para ativar o painel.

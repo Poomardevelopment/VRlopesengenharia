@@ -1,7 +1,16 @@
+"use client";
+
 import Link from "next/link";
-import { Instagram, Linkedin, Facebook, MapPin, Phone, Mail } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Instagram, Linkedin, Facebook, MapPin, Phone, Mail, Clock } from "lucide-react";
 
 export function Footer() {
+  const pathname = usePathname();
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <footer className="bg-[#0F172A] pt-20 pb-10 border-t border-white/10 text-white/80">
       <div className="container mx-auto px-6">
@@ -12,7 +21,7 @@ export function Footer() {
             <Link href="/" className="inline-block group">
               <img
                 src="/vr-lopes-logo.svg"
-                alt="VR Lopes Logo"
+                alt="VR Lopes LTDA Logo"
                 className="h-16 w-auto object-contain rounded-sm p-1.5 transition-transform duration-300 group-hover:scale-105 brightness-0 invert"
               />
             </Link>
@@ -20,9 +29,24 @@ export function Footer() {
               Construindo Infraestrutura.<br />Transformando Vidas.
             </p>
             <div className="flex items-center gap-4 pt-2">
-              <a href="#" aria-label="Instagram" className="text-white/40 hover:text-white transition-colors"><Instagram size={18} /></a>
-              <a href="#" aria-label="LinkedIn" className="text-white/40 hover:text-white transition-colors"><Linkedin size={18} /></a>
-              <a href="#" aria-label="Facebook" className="text-white/40 hover:text-white transition-colors"><Facebook size={18} /></a>
+              <a
+                href="https://instagram.com/vrlopes.engenharia"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram @vrlopes.engenharia"
+                className="text-white/40 hover:text-primary transition-colors"
+              >
+                <Instagram size={18} />
+              </a>
+              <a
+                href="https://wa.me/5592981141243"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp VR Lopes"
+                className="text-white/40 hover:text-primary transition-colors"
+              >
+                <Phone size={18} />
+              </a>
             </div>
           </div>
 
@@ -31,7 +55,7 @@ export function Footer() {
             <h4 className="text-white font-bold mb-4 font-display text-xs uppercase tracking-wider">Sobre</h4>
             <ul className="space-y-2.5 text-xs">
               <li><Link href="/sobre" className="text-white/60 hover:text-white transition-colors">Quem Somos</Link></li>
-              <li><Link href="/equipe" className="text-white/60 hover:text-white transition-colors">Nossa Equipe</Link></li>
+              {/* <li><Link href="/equipe" className="text-white/60 hover:text-white transition-colors">Nossa Equipe</Link></li> */}
               <li><Link href="/carreiras" className="text-white/60 hover:text-white transition-colors">Trabalhe Conosco</Link></li>
             </ul>
           </div>
@@ -47,13 +71,13 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Coluna 4: Portfólio & Projetos */}
+          {/* Coluna 4: Projetos */}
           <div>
-            <h4 className="text-white font-bold mb-4 font-display text-xs uppercase tracking-wider">Casos & Modelos</h4>
+            <h4 className="text-white font-bold mb-4 font-display text-xs uppercase tracking-wider">Projetos</h4>
             <ul className="space-y-2.5 text-xs">
-              <li><Link href="/portfolio" className="text-white/60 hover:text-white transition-colors">Portfólio de Obras</Link></li>
-              <li><Link href="/projetos" className="text-white/60 hover:text-white transition-colors">Projetos</Link></li>
+              <li><Link href="/projetos" className="text-white/60 hover:text-white transition-colors">Catálogo de Projetos</Link></li>
               <li><Link href="/responsabilidade" className="text-white/60 hover:text-white transition-colors">Projetos Sociais</Link></li>
+              <li><Link href="/clientes" className="text-white/60 hover:text-white transition-colors">Nossos Clientes</Link></li>
             </ul>
           </div>
 
@@ -71,18 +95,28 @@ export function Footer() {
           {/* Coluna 6: Contato */}
           <div>
             <h4 className="text-white font-bold mb-4 font-display text-xs uppercase tracking-wider">Contato</h4>
-            <ul className="space-y-3 text-xs">
+            <ul className="space-y-2.5 text-xs">
               <li className="flex items-start gap-2 text-white/60">
-                <MapPin size={12} className="mt-0.5 shrink-0 text-white/40" />
-                <span>Manaus, Amazonas – Brasil</span>
+                <MapPin size={13} className="mt-0.5 shrink-0 text-primary" />
+                <span className="leading-snug">
+                  Rua Itaqueraima, 638, Qd. D-32, Lt. 16, Novo Aleixo, Manaus – AM, CEP 69098-204
+                </span>
               </li>
-              <li className="flex items-start gap-2 text-white/60">
-                <Phone size={12} className="mt-0.5 shrink-0 text-white/40" />
-                <span>(92) 00000-0000</span>
+              <li className="flex items-center gap-2 text-white/60">
+                <Phone size={13} className="shrink-0 text-primary" />
+                <a href="https://wa.me/5592981141243" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  (92) 98114-1243
+                </a>
               </li>
-              <li className="flex items-start gap-2 text-white/60">
-                <Mail size={12} className="mt-0.5 shrink-0 text-white/40" />
-                <span>contato@vrlopes.com.br</span>
+              <li className="flex items-center gap-2 text-white/60">
+                <Mail size={13} className="shrink-0 text-primary" />
+                <a href="mailto:contato@vrlopes.com.br" className="hover:text-primary transition-colors">
+                  contato@vrlopes.com.br
+                </a>
+              </li>
+              <li className="flex items-center gap-2 text-white/60">
+                <Clock size={13} className="shrink-0 text-primary" />
+                <span>Seg a Sex: 8h às 18h</span>
               </li>
             </ul>
           </div>
@@ -90,12 +124,12 @@ export function Footer() {
         </div>
 
         {/* Linha de Direitos Autorais e Políticas Legais */}
-        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-white/30">
+        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-white/40">
           <div className="flex flex-col gap-1 items-center md:items-start text-center md:text-left">
-            <p>&copy; {new Date().getFullYear()} VR Lopes LTDA. Todos os direitos reservados.</p>
-            <p>CNPJ: 00.000.000/0001-00 &nbsp;|&nbsp; Manaus, Amazonas – Brasil</p>
+            <p>&copy; {new Date().getFullYear()} VR LOPES LTDA. Todos os direitos reservados.</p>
+            <p>CNPJ: 48.714.145/0001-80 &nbsp;|&nbsp; Fundação: 2022 &nbsp;|&nbsp; Manaus, Amazonas – Brasil</p>
           </div>
-          
+
           <div className="flex items-center flex-wrap gap-3">
             <Link href="/lgpd" className="hover:text-white transition-colors">LGPD</Link>
             <span>|</span>
@@ -106,9 +140,9 @@ export function Footer() {
 
           <div className="flex items-center gap-2">
             <span>Desenvolvido pela</span>
-            <a 
-              href="https://poomar.com.br" 
-              target="_blank" 
+            <a
+              href="https://poomar.com.br"
+              target="_blank"
               rel="noopener noreferrer"
               className="hover:opacity-85 transition-opacity inline-flex items-center"
             >

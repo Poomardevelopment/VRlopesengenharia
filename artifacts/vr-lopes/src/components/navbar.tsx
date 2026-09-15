@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -13,7 +13,7 @@ const NAV_ITEMS = [
     label: "Sobre",
     children: [
       { href: "/sobre", label: "Quem Somos" },
-      { href: "/equipe", label: "Nossa Equipe" },
+      // { href: "/equipe", label: "Nossa Equipe" },
       { href: "/compliance", label: "Governança e Compliance" },
       { href: "/carreiras", label: "Trabalhe Conosco" },
       { href: "/faq", label: "Perguntas Frequentes (FAQ)" },
@@ -29,9 +29,7 @@ const NAV_ITEMS = [
       { href: "/atuacao/materiais", label: "Fornecimento de Materiais" },
     ],
   },
-  { href: "/portfolio", label: "Portfólio" },
   { href: "/projetos", label: "Projetos" },
-  { href: "/responsabilidade", label: "Projetos Sociais" },
 ];
 
 export function Navbar() {
@@ -41,6 +39,10 @@ export function Navbar() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   const isHome = location === "/";
+
+  if (location?.startsWith("/admin")) {
+    return null;
+  }
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 60);
@@ -159,11 +161,15 @@ export function Navbar() {
               </Link>
             );
           })}
-          <Link href="/contato"
-            className={cn("ml-3 px-5 py-2.5 rounded-sm font-semibold text-sm border transition-colors cursor-pointer", buttonBorderClass)}
+          <a
+            href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20equipe%20da%20VR%20Lopes%20Engenharia."
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn("ml-3 px-5 py-2.5 rounded-full font-semibold text-sm border transition-all cursor-pointer inline-flex items-center gap-2 shadow-xs hover:border-primary hover:text-primary", buttonBorderClass)}
           >
-            Fale Conosco
-          </Link>
+            <MessageCircle size={15} />
+            <span>Fale Conosco</span>
+          </a>
         </div>
 
         {/* Mobile Toggle */}
@@ -200,9 +206,15 @@ export function Navbar() {
             </div>
           ))}
           <div className="px-6 pt-4">
-            <Link href="/contato" className="block text-center border border-navbar-foreground/30 text-navbar-foreground px-6 py-3 rounded-sm font-semibold hover:bg-navbar-foreground hover:text-navbar-background transition-colors cursor-pointer">
-              Fale Conosco
-            </Link>
+            <a
+              href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20equipe%20da%20VR%20Lopes%20Engenharia."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 text-center border border-navbar-foreground/30 text-navbar-foreground px-6 py-3 rounded-full font-semibold hover:bg-primary hover:text-white hover:border-primary transition-colors cursor-pointer"
+            >
+              <MessageCircle size={16} />
+              <span>Fale Conosco no WhatsApp</span>
+            </a>
           </div>
         </div>
       )}

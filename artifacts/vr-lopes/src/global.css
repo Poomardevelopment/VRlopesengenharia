@@ -54,38 +54,38 @@
 
 :root {
   --background: 45 20% 98%; /* Off-white #FAF9F6 */
-  --foreground: 222 47% 11%; /* Slate escuro #0F172A */
+  --foreground: 224 95% 12%; /* Azul marinho profundo #021644 */
   --border: 214.3 31.8% 91.4%;
   --input: 214.3 31.8% 91.4%;
-  --ring: 18 68% 45%; /* Laranja arquitetônico #C05324 */
+  --ring: 16 100% 50%; /* Laranja vibrante #FF5500 */
 
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 224 95% 12%;
   --card-border: 214.3 31.8% 91.4%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
+  --popover-foreground: 224 95% 12%;
   --popover-border: 214.3 31.8% 91.4%;
 
-  --primary: 18 68% 45%; /* Laranja arquitetônico #C05324 */
+  --primary: 16 100% 50%; /* Laranja vibrante #FF5500 */
   --primary-foreground: 0 0% 100%; /* Branco para alto contraste sobre o laranja */
 
-  --secondary: 222 47% 11%; /* Fundo slate escuro para seções secundárias */
-  --secondary-foreground: 45 20% 98%; /* Texto off-white sobre fundo secundário */
+  --secondary: 224 95% 12%; /* Azul marinho profundo para seções escuras */
+  --secondary-foreground: 45 20% 98%; /* Texto off-white sobre fundo marinho */
 
   --muted: 220 14.3% 95.9%;
   --muted-foreground: 215.4 16.3% 46.9%;
 
-  --accent: 18 68% 45%;
+  --accent: 16 100% 50%;
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 100%;
 
   --navbar-background: 0 0% 100%; /* Branco */
-  --navbar-foreground: 222 47% 11%; /* Slate escuro */
-  --navbar-hover: 18 68% 45%; /* Laranja */
-  --navbar-logo: 222 47% 11%; /* Slate escuro */
+  --navbar-foreground: 224 95% 12%; /* Azul marinho */
+  --navbar-hover: 16 100% 50%; /* Laranja */
+  --navbar-logo: 224 95% 12%; /* Azul marinho */
   --navbar-logo-accent: 252 79% 51%; /* Roxo/Azul do usuário #471ce6ff */
 
   --app-font-sans: 'Inter', sans-serif;
@@ -97,38 +97,38 @@
 }
 
 .dark {
-  --background: 222 47% 11%;
+  --background: 224 95% 9%;
   --foreground: 45 20% 98%;
-  --border: 217 33% 17%;
-  --input: 217 33% 17%;
-  --ring: 18 68% 45%;
+  --border: 224 50% 18%;
+  --input: 224 50% 18%;
+  --ring: 16 100% 50%;
 
-  --card: 223 41% 13%;
+  --card: 224 85% 13%;
   --card-foreground: 45 20% 98%;
-  --card-border: 217 33% 17%;
+  --card-border: 224 50% 18%;
 
-  --popover: 222 47% 11%;
+  --popover: 224 95% 9%;
   --popover-foreground: 45 20% 98%;
-  --popover-border: 217 33% 17%;
+  --popover-border: 224 50% 18%;
 
-  --primary: 18 68% 45%;
-  --primary-foreground: 222 47% 11%;
+  --primary: 16 100% 50%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 217 33% 17%;
+  --secondary: 224 85% 16%;
   --secondary-foreground: 45 20% 98%;
 
-  --muted: 217 33% 17%;
+  --muted: 224 50% 18%;
   --muted-foreground: 215 16% 62%;
 
-  --accent: 18 68% 45%;
-  --accent-foreground: 222 47% 11%;
+  --accent: 16 100% 50%;
+  --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  --navbar-background: 222 47% 11%;
+  --navbar-background: 224 95% 9%;
   --navbar-foreground: 45 20% 98%;
-  --navbar-hover: 18 68% 45%;
+  --navbar-hover: 16 100% 50%;
   --navbar-logo: 45 20% 98%;
   --navbar-logo-accent: 252 79% 51%;
 }

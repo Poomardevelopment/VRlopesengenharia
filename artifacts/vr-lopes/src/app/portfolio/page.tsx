@@ -1,5 +1,5 @@
-import { PortfolioPage } from '@/views/portfolio';
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <PortfolioPage />;
+  redirect("/projetos");
 }

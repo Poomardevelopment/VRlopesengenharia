@@ -83,11 +83,11 @@ export function Diferenciais() {
             <div className="flex items-center gap-3 mb-6">
               <div className="h-[2px] w-12 bg-primary"></div>
               <span className="text-white/80 font-bold uppercase tracking-wider text-sm">
-                Por que escolher a VR Lopes
+                Por que nos escolher?
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-display font-bold text-white leading-tight">
-              A solidez que o seu <br/>projeto <span className="text-white border-b border-primary/50 font-bold">exige.</span>
+              A solidez que o seu <br />projeto <span className="text-white border-b border-primary/50 font-bold">exige.</span>
             </h2>
           </div>
           <div className="max-w-md">
@@ -97,7 +97,7 @@ export function Diferenciais() {
           </div>
         </div>
 
-        <motion.div 
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="show"
@@ -105,7 +105,7 @@ export function Diferenciais() {
           className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
         >
           {diferenciais.map((item, idx) => (
-            <motion.div 
+            <motion.div
               key={idx}
               variants={itemVariants}
               className="bg-white/5 border border-white/10 p-6 rounded-sm hover:bg-white/10 transition-colors group"

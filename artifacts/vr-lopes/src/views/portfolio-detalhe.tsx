@@ -192,12 +192,14 @@ export function PortfolioDetalhePage({ item, allItems = PORTFOLIO_ITEMS }: Portf
                 </div>
               </div>
 
-              <Link
-                href="/contato"
-                className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold py-4 rounded-sm transition-colors text-sm"
+              <a
+                href={`https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20uma%20obra%20semelhante%20ao%20projeto%20${encodeURIComponent(item.title)}.`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold py-4 rounded-full transition-colors text-sm shadow-md"
               >
-                Solicitar Orçamento de Obra
-              </Link>
+                Solicitar Orçamento no WhatsApp
+              </a>
             </div>
           </div>
 
