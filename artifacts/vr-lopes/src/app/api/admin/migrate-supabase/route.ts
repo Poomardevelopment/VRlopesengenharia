@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
-import { requireAdminOwner } from "@/app/admin/actions";
+import { getCurrentAdmin, requireAdminOwner } from "@/app/admin/actions";
 import { getReadyDb } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -205,8 +205,8 @@ async function mapWithConcurrency<T, R>(
 }
 
 export async function GET() {
-  const owner = await requireAdminOwner();
-  if (!owner) {
+  const user = await getCurrentAdmin();
+  if (!user || user.role !== "owner") {
     return NextResponse.json(
       { success: false, error: "Apenas administradores principais podem migrar dados." },
       { status: 403 },
