@@ -23,6 +23,8 @@ import { ProjectEditorDialog } from "./components/project-editor-dialog";
 import { ContactsPanel } from "./components/contacts-panel";
 import { MetricsPanel } from "./components/metrics-panel";
 import { AdminTeamPanel } from "./team-panel";
+import { SettingsPanel } from "./components/settings-panel";
+import type { SiteSettings } from "@/lib/site-settings";
 
 interface AdminDashboardClientProps {
   initialItems: Project[];
@@ -30,6 +32,7 @@ interface AdminDashboardClientProps {
   initialMembers: AdminMember[];
   initialTracking: SiteTrackingSummary | null;
   initialError?: string;
+  initialSettings: SiteSettings;
   currentUser: AdminSessionUser;
 }
 
@@ -39,6 +42,7 @@ export function AdminDashboardClient({
   initialMembers,
   initialTracking,
   initialError,
+  initialSettings,
   currentUser,
 }: AdminDashboardClientProps) {
   const router = useRouter();
@@ -49,6 +53,7 @@ export function AdminDashboardClient({
   const [tracking, setTracking] = useState<SiteTrackingSummary | null>(
     initialTracking,
   );
+  const [settings, setSettings] = useState<SiteSettings>(initialSettings);
   const [globalError, setGlobalError] = useState<string | undefined>(initialError);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -225,6 +230,10 @@ export function AdminDashboardClient({
           }}
           onOpenContacts={() => setActiveSection("contatos")}
         />
+      ) : null}
+
+      {activeSection === "redes" ? (
+        <SettingsPanel settings={settings} onSettingsChange={setSettings} />
       ) : null}
 
       {activeSection === "equipe" ? (

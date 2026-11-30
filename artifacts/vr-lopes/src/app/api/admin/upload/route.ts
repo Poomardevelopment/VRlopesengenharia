@@ -1,14 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { verifyAdminMutation } from "@/app/admin/actions";
+import { getCurrentAdmin, verifyAdminMutation } from "@/app/admin/actions";
 import {
   MAX_IMAGE_BYTES,
   ProjectImageError,
   storeProjectImage,
 } from "@/lib/project-images";
-import {
-  consumeSecurityRateLimit,
-  requestFingerprint,
-} from "@/lib/security";
+import { consumeSecurityRateLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
 const MAX_MULTIPART_REQUEST_BYTES = MAX_IMAGE_BYTES + 1024 * 1024;
@@ -29,7 +26,8 @@ function validationMessage(code: ProjectImageError["code"]): string {
 }
 
 export async function POST(request: NextRequest) {
-  if (!(await verifyAdminMutation())) {
+  const user = (await verifyAdminMutation()) ? await getCurrentAdmin() : null;
+  if (!user) {
     return NextResponse.json(
       { success: false, error: "Sessão expirada ou solicitação inválida." },
       { status: 403 },
@@ -38,8 +36,8 @@ export async function POST(request: NextRequest) {
 
   const rateLimit = await consumeSecurityRateLimit(
     "admin-upload",
-    await requestFingerprint(),
-    30,
+    String(user.id),
+    150, // cabe uma obra com 120 fotos, com folga para reenvios
     15 * 60,
   );
 
@@ -63,7 +61,14 @@ export async function POST(request: NextRequest) {
   }
 
   const contentLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(contentLength) && contentLength > MAX_MULTIPART_REQUEST_BYTES) {
+  if (!Number.isFinite(contentLength) || contentLength <= 0) {
+    return NextResponse.json(
+      { success: false, error: "Tamanho do arquivo não informado." },
+      { status: 411 },
+    );
+  }
+
+  if (contentLength > MAX_MULTIPART_REQUEST_BYTES) {
     return NextResponse.json(
       { success: false, error: "Cada imagem deve ter no máximo 8 MB." },
       { status: 413 },

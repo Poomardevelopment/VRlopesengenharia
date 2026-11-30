@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import type { Project } from "@/data/project";
 import { optimizeProjectImage } from "@/lib/image-url";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { formatPhone, phoneHref, whatsappHref } from "@/lib/site-settings";
 
 const TERRAIN_OPTIONS = ["Qualquer", "até 10m", "10m – 14m", "14m – 18m", "mais de 18m"];
 const BEDROOM_OPTIONS = ["Qualquer", "2 quartos", "3 quartos", "4 quartos", "5+ quartos"];
@@ -178,10 +180,11 @@ function Lightbox({ project, index, onChange, onClose }: {
 
 /* ─── Project Modal (Luxury Blueprint View) ─── */
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  const settings = useSiteSettings();
   const waText = encodeURIComponent(
     `Olá! Tenho interesse no projeto "${project.title}"${project.area > 0 ? ` (${project.area}m²)` : ""}. Gostaria de agendar uma reunião com a equipe de engenharia para obter mais detalhes e orçamento.`
   );
-  const waUrl = `https://wa.me/5592981141243?text=${waText}`;
+  const waUrl = `${whatsappHref(settings)}?text=${waText}`;
   const [currentImg, setCurrentImg] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const total = project.images.length;
@@ -442,11 +445,11 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 </a>
 
                 <a
-                  href="tel:+5592981141243"
+                  href={phoneHref(settings)}
                   className="flex-1 inline-flex items-center justify-center gap-3 bg-secondary text-white font-bold py-4 px-6 rounded-full hover:bg-secondary/90 hover:shadow-lg transition-all text-base cursor-pointer"
                 >
                   <Phone size={18} />
-                  <span>Ligar para (92) 98114-1243</span>
+                  <span>Ligar para {formatPhone(settings.whatsapp)}</span>
                 </a>
               </div>
 
@@ -477,6 +480,7 @@ export function ProjetosPage({
   projects?: Project[];
   initialSearch?: string;
 }) {
+  const settings = useSiteSettings();
   const [category, setCategory] = useState("Todos");
   const [terrain, setTerrain] = useState("Qualquer");
   const [bedrooms, setBedrooms] = useState("Qualquer");
@@ -767,7 +771,7 @@ export function ProjetosPage({
               </p>
               {projects.length === 0 ? (
                 <a
-                  href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conhecer%20o%20cat%C3%A1logo%20de%20projetos."
+                  href={whatsappHref(settings, "Olá! Gostaria de conhecer o catálogo de projetos.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex rounded-full bg-primary px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-primary/90"
@@ -969,7 +973,7 @@ export function ProjetosPage({
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <a
-              href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20um%20projeto%20arquitet%C3%B4nico%20personalizado%20para%20o%20meu%20lote."
+              href={whatsappHref(settings, "Olá! Gostaria de solicitar um projeto arquitetônico personalizado para o meu lote.")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base"
@@ -981,7 +985,7 @@ export function ProjetosPage({
             </a>
 
             <a
-              href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20sobre%20um%20projeto%20personalizado."
+              href={whatsappHref(settings, "Olá! Gostaria de conversar sobre um projeto personalizado.")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-transparent text-white border-2 border-white/20 hover:border-primary hover:text-primary px-7 py-3.5 rounded-full font-semibold text-base transition-all cursor-pointer"

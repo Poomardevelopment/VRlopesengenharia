@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { PageHeader } from "@/components/page-header";
-import { ArrowRight, Building2, Home, Building, PackageSearch, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
-import engPublicaImg from "@assets/generated_images/eng-publica.jpg";
-import engResidencialImg from "@assets/generated_images/eng-residencial.jpg";
-import engCondominiosImg from "@assets/generated_images/eng-condominios.jpg";
-import engIndustrialImg from "@assets/generated_images/eng-industrial.png";
+import { ArrowRight, Building2, Home, Building, PackageSearch, CheckCircle2, ShieldCheck } from "lucide-react";
+import engPublicaImg from "@assets/generated_images/eng-publica.webp";
+import engResidencialImg from "@assets/generated_images/eng-residencial.webp";
+import engCondominiosImg from "@assets/generated_images/eng-condominios.webp";
+import engIndustrialImg from "@assets/generated_images/eng-industrial.webp";
 import { CORE_SERVICES } from "@/data/services";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const AREA_VISUALS = {
   residencial: { icon: Home, image: engResidencialImg.src },
@@ -70,22 +72,7 @@ const matrizServicos = [
 ];
 
 export function AtuacaoPage() {
-  if (false) return (
-    <>
-      <PageHeader title="Áreas de atuação" subtitle="Três frentes principais e serviços complementares para construir, reformar e cuidar do seu patrimônio." breadcrumbs={[{ label: "Áreas de Atuação" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20">
-        <div className="container mx-auto max-w-7xl px-6">
-          <div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Organização da atuação</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Residencial, condomínios e obras públicas e institucionais.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">A V.R. Lopes atende clientes dos setores público e privado com capacidade técnica, planejamento, controle de qualidade e acompanhamento próximo.</p></div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {areas.slice(0, 3).map((area) => <Link key={area.href} href={area.href} className="group overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"><div className="h-56 overflow-hidden"><img src={area.image} alt={area.title} width={900} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /></div><div className="p-6"><h3 className="text-2xl font-display font-bold text-secondary dark:text-foreground group-hover:text-primary">{area.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{area.desc}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Conheça esta frente <ArrowRight size={16} /></span></div></Link>)}
-          </div>
-        </div>
-      </section>
-      <section className="bg-muted/40 py-20">
-        <div className="container mx-auto max-w-7xl px-6"><div className="mb-10 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Além das três frentes</p><h2 className="text-3xl font-display font-bold text-foreground md:text-4xl">Serviços para acompanhar cada etapa.</h2></div><div className="grid gap-5 md:grid-cols-3"><article className="rounded-2xl border border-border/70 bg-card p-6"><h3 className="mb-3 text-xl font-display font-bold text-secondary dark:text-foreground">Reformas e manutenção</h3><p className="text-sm leading-relaxed text-muted-foreground">Prédios públicos, residências, condomínios, empresas, fachadas, impermeabilização e infiltrações.</p></article><article className="rounded-2xl border border-border/70 bg-card p-6"><h3 className="mb-3 text-xl font-display font-bold text-secondary dark:text-foreground">Serviços técnicos</h3><p className="text-sm leading-relaxed text-muted-foreground">Inspeções, vistorias, laudos, ART, relatórios técnicos e fotográficos, patologias construtivas e gerenciamento.</p></article><article className="rounded-2xl border border-border/70 bg-card p-6"><h3 className="mb-3 text-xl font-display font-bold text-secondary dark:text-foreground">Serviços complementares</h3><p className="text-sm leading-relaxed text-muted-foreground">Fornecimento de materiais e logística de transporte relacionados aos serviços contratados.</p></article></div></div>
-      </section>
-    </>
-  );
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -266,7 +253,7 @@ export function AtuacaoPage() {
           </p>
 
           <a
-            href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20equipe%20t%C3%A9cnica%20sobre%20uma%20obra."
+            href={whatsappHref(settings, "Olá! Gostaria de conversar com a equipe técnica sobre uma obra.")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base"

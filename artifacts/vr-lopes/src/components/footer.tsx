@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Instagram, Linkedin, Facebook, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { formatPhone, instagramHandle, whatsappHref } from "@/lib/site-settings";
 
 export function Footer() {
+  const settings = useSiteSettings();
   const pathname = usePathname();
 
   if (pathname?.startsWith("/admin")) {
@@ -32,16 +35,16 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-4 pt-2">
               <a
-                href="https://www.instagram.com/vrlopes.engenharia"
+                href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram @vrlopes.engenharia"
+                aria-label={`Instagram ${instagramHandle(settings.instagramUrl)}`}
                 className="text-white/40 hover:text-primary transition-colors"
               >
                 <Instagram size={18} />
               </a>
               <a
-                href="https://wa.me/5592981141243"
+                href={whatsappHref(settings)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp VR Lopes"
@@ -49,6 +52,28 @@ export function Footer() {
               >
                 <Phone size={18} />
               </a>
+              {settings.facebookUrl ? (
+                <a
+                  href={settings.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="text-white/40 hover:text-primary transition-colors"
+                >
+                  <Facebook size={18} />
+                </a>
+              ) : null}
+              {settings.linkedinUrl ? (
+                <a
+                  href={settings.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="text-white/40 hover:text-primary transition-colors"
+                >
+                  <Linkedin size={18} />
+                </a>
+              ) : null}
             </div>
           </div>
 
@@ -105,16 +130,18 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2 text-white/60">
                 <Phone size={13} className="shrink-0 text-primary" />
-                <a href="https://wa.me/5592981141243" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                  (92) 98114-1243
+                <a href={whatsappHref(settings)} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  {formatPhone(settings.whatsapp)}
                 </a>
               </li>
-              <li className="flex items-center gap-2 text-white/60">
-                <Mail size={13} className="shrink-0 text-primary" />
-                <a href="mailto:contato@vrlopes.com.br" className="hover:text-primary transition-colors">
-                  contato@vrlopes.com.br
-                </a>
-              </li>
+              {settings.email ? (
+                <li className="flex items-center gap-2 text-white/60">
+                  <Mail size={13} className="shrink-0 text-primary" />
+                  <a href={`mailto:${settings.email}`} className="hover:text-primary transition-colors">
+                    {settings.email}
+                  </a>
+                </li>
+              ) : null}
               <li className="flex items-center gap-2 text-white/60">
                 <Clock size={13} className="shrink-0 text-primary" />
                 <span>Seg a Sex: 8h às 18h</span>

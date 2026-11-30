@@ -1,26 +1,22 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { 
   ArrowRight, 
-  CheckCircle2, 
   Shield, 
   Settings, 
   FileText, 
-  HelpCircle, 
-  Calendar, 
-  Hammer, 
   Home,
   Key,
   DollarSign,
   Sparkles,
-  MapPin,
-  Maximize2
+  MapPin
 } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import engResidencialImg from "@assets/generated_images/eng-residencial.jpg";
+import engResidencialImg from "@assets/generated_images/eng-residencial.webp";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const beneficios = [
   {
@@ -69,7 +65,7 @@ const etapas = [
 ];
 
 export function AtuacaoResidencialPage() {
-  if (false) return <div />;
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -354,10 +350,10 @@ export function AtuacaoResidencialPage() {
                 <span>Manaus – AM</span>
               </div>
               <h3 className="font-display font-bold text-xl text-secondary dark:text-foreground mb-3 group-hover:text-primary transition-colors">
-                Condominio Residencial Estoril
+                Condomínio Residencial Estoril
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Construção e gerenciamento de residência unifamiliar de alto padrão, integrando áreas gourmet, piscina de borda infinita e automação residencial completa.
+                Execução de obra residencial e detalhamento de interiores com compatibilização de projetos, controle de cronograma e acabamento fino.
               </p>
             </motion.div>
 
@@ -372,10 +368,10 @@ export function AtuacaoResidencialPage() {
                 <span>Manaus – AM</span>
               </div>
               <h3 className="font-display font-bold text-xl text-secondary dark:text-foreground mb-3 group-hover:text-primary transition-colors">
-                Vivenda das marinas
+                Condomínio Vivenda das Marinas
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Construção e gerenciamento de residência unifamiliar de alto padrão, integrando áreas gourmet, piscina de borda infinita e automação residencial completa.
+                Construção completa com gestão de suprimentos, instalações prediais de alto desempenho e acompanhamento técnico residente do início à entrega das chaves.
               </p>
             </motion.div>
 
@@ -449,7 +445,7 @@ export function AtuacaoResidencialPage() {
               </div>
 
               <a
-                href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20constru%C3%A7%C3%A3o%20residencial%20de%20alto%20padr%C3%A3o."
+                href={whatsappHref(settings, "Olá! Gostaria de solicitar um orçamento para construção residencial de alto padrão.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base shrink-0"

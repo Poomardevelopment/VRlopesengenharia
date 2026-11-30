@@ -6,7 +6,6 @@ import { PageHeader } from "@/components/page-header";
 import {
   Target,
   Compass,
-  Heart,
   CheckCircle2,
   ArrowRight,
   Award,
@@ -25,7 +24,7 @@ import {
   Leaf,
   HeartHandshake
 } from "lucide-react";
-import heroImg from "@assets/generated_images/hero.jpg";
+import heroImg from "@assets/generated_images/hero.webp";
 
 const valores = [
   {
@@ -85,21 +84,6 @@ const pilaresSobre = [
     icon: Users,
     title: "Responsabilidade & Pessoas",
     desc: "Comprometimento ativo com a segurança em canteiros de obras, conformidade ambiental rigorosa e suporte social contínuo à comunidade local."
-  }
-];
-
-const certificacoes = [
-  {
-    title: "PBQP-H Nível A",
-    desc: "Conformidade e certificação máxima no Programa Brasileiro da Qualidade e Produtividade do Habitat para construtoras."
-  },
-  {
-    title: "ISO 9001:2015",
-    desc: "Padrão internacional de sistema de gestão de qualidade que valida a excelência nos processos e governança."
-  },
-  {
-    title: "Gestão Ambiental Ativa",
-    desc: "Selos e conformidades pelas melhores práticas em gestão de resíduos sólidos e preservação ambiental nas obras."
   }
 ];
 
@@ -164,23 +148,6 @@ const diferenciaisTecnicos = [
 ];
 
 export function SobrePage() {
-  if (false) return (
-    <>
-      <PageHeader title="Sobre a V.R. Lopes" subtitle="Engenharia, gestão e compromisso em cada obra." breadcrumbs={[{ label: "Sobre" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20">
-        <div className="container mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
-          <div><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Como a empresa começou</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Experiência técnica transformada em soluções completas.</h2><div className="mt-6 space-y-5 text-lg leading-relaxed text-muted-foreground"><p>A V.R. Lopes nasceu a partir da experiência de profissionais da área de engenharia e construção civil, com o propósito de oferecer soluções completas para obras, reformas, manutenção e serviços de engenharia.</p><p>Ao longo de sua trajetória, ampliou sua atuação, passando a atender clientes dos setores público e privado, sempre buscando unir capacidade técnica, planejamento, qualidade executiva e compromisso com os resultados.</p><p>A gestão dos serviços é orientada pelo planejamento, controle de qualidade, acompanhamento técnico e compromisso com prazos e resultados, proporcionando ao cliente maior segurança desde a contratação até a conclusão e pós-entrega.</p></div></div>
-          <div className="overflow-hidden rounded-3xl shadow-xl"><img src={heroImg.src} alt="Equipe e execução de engenharia da V.R. Lopes" width={900} height={600} loading="lazy" decoding="async" className="h-[420px] w-full object-cover" /></div>
-        </div>
-      </section>
-      <section className="bg-muted/40 py-20">
-        <div className="container mx-auto max-w-6xl px-6"><div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Estrutura e diferenciais técnicos</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Uma equipe qualificada em todas as etapas.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">O objetivo é oferecer segurança técnica, transparência, qualidade de execução e acompanhamento próximo durante todo o contrato.</p></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[["Equipe técnica qualificada", "Profissionais preparados para acompanhar análise, planejamento, execução, controle e entrega."], ["Metodologia BIM", "Desenvolvimento, análise e compatibilização de projetos."], ["Relatórios e controle", "Relatórios fotográficos e ensaios quando necessários ao tipo de intervenção."], ["Garantia e suporte", "Garantia observando a natureza da intervenção, contrato, manuais aplicáveis e legislação vigente."]].map(([title, description]) => <article key={title} className="rounded-2xl border border-border/70 bg-card p-6"><ShieldCheck className="mb-5 text-primary" size={26} /><h3 className="mb-2 text-lg font-display font-bold text-secondary dark:text-foreground">{title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{description}</p></article>)}</div></div>
-      </section>
-      <section className="bg-background py-20">
-        <div className="container mx-auto max-w-6xl px-6"><div className="mb-10 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Onde atuamos</p><h2 className="text-4xl font-display font-bold text-foreground md:text-5xl">Setores público e privado.</h2></div><div className="grid gap-5 md:grid-cols-2"><article className="rounded-2xl border border-border/70 bg-card p-7"><h3 className="mb-3 text-2xl font-display font-bold text-secondary dark:text-foreground">Obras públicas e institucionais</h3><p className="text-muted-foreground">Escolas, creches, quadras esportivas, Unidades Básicas de Saúde, instalações e adequações em unidades das Forças Armadas.</p></article><article className="rounded-2xl border border-border/70 bg-card p-7"><h3 className="mb-3 text-2xl font-display font-bold text-secondary dark:text-foreground">Patrimônio residencial e corporativo</h3><p className="text-muted-foreground">Residências de médio e alto padrão, condomínios residenciais e comerciais, empresas e edificações corporativas.</p></article></div><Link href="/contato" className="mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary/90">Fale com a equipe <ArrowRight size={17} /></Link></div>
-      </section>
-    </>
-  );
   return (
     <>
       <PageHeader

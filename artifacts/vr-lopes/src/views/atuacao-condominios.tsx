@@ -1,27 +1,23 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { 
   ArrowRight, 
-  CheckCircle2, 
   Shield, 
   Settings, 
   FileText, 
-  HelpCircle, 
-  Calendar, 
   Hammer, 
   Building2,
   VolumeX,
   FileCheck2,
   HardHat,
-  MapPin,
-  FlameKindling,
   Droplets
 } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import engCondominiosImg from "@assets/generated_images/eng-condominios.jpg";
+import engCondominiosImg from "@assets/generated_images/eng-condominios.webp";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const beneficios = [
   {
@@ -70,6 +66,7 @@ const etapas = [
 ];
 
 export function AtuacaoCondominiosPage() {
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -410,7 +407,7 @@ export function AtuacaoCondominiosPage() {
               </div>
 
               <a
-                href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20uma%20vistoria%20t%C3%A9cnica%20predial%20para%20o%20meu%20condom%C3%ADnio."
+                href={whatsappHref(settings, "Olá! Gostaria de solicitar uma vistoria técnica predial para o meu condomínio.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base shrink-0"

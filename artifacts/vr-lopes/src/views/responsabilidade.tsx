@@ -8,15 +8,14 @@ import {
   BookOpen, 
   TreePine, 
   Users, 
-  Heart,
   HeartHandshake,
   ShieldCheck,
   Building2,
-  Recycle,
-  CheckCircle2,
-  Award
+  Recycle
 } from "lucide-react";
-import heroImg from "@assets/generated_images/hero.jpg";
+import heroImg from "@assets/generated_images/hero.webp";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const pilares = [
   {
@@ -52,12 +51,7 @@ const pilares = [
 ];
 
 export function ResponsabilidadePage() {
-  if (false) return (
-    <>
-      <PageHeader title="Compromisso com as pessoas e os resultados" subtitle="Uma atuação responsável, com equipe qualificada, segurança técnica e suporte próximo ao cliente." breadcrumbs={[{ label: "Sobre", href: "/sobre" }, { label: "Compromisso" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20"><div className="container mx-auto max-w-6xl px-6"><div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Nossa responsabilidade</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Qualidade executiva e respeito por cada contrato.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">A V.R. Lopes trabalha para oferecer segurança técnica, transparência, acompanhamento próximo e compromisso com os resultados em serviços públicos e privados.</p></div><div className="grid gap-5 md:grid-cols-3">{[["Equipe preparada", "Profissionais qualificados para acompanhar análise, planejamento, execução e entrega."], ["Segurança no trabalho", "A segurança faz parte do planejamento e segue os procedimentos e normas aplicáveis."], ["Pós-entrega", "Suporte técnico e garantia conforme a natureza da intervenção e as condições estabelecidas em contrato."]].map(([title, description]) => <article key={title} className="rounded-2xl border border-border/70 bg-card p-7"><CheckCircle2 className="mb-5 text-primary" size={26} /><h3 className="mb-2 text-xl font-display font-bold text-secondary dark:text-foreground">{title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{description}</p></article>)}</div></div></section>
-    </>
-  );
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -236,7 +230,7 @@ export function ResponsabilidadePage() {
                 </Link>
 
                 <a
-                  href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20sobre%20uma%20parceria%20ou%20projeto."
+                  href={whatsappHref(settings, "Olá! Gostaria de conversar sobre uma parceria ou projeto.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-transparent text-white border-2 border-white/20 hover:border-primary hover:text-primary px-7 py-3.5 rounded-full font-semibold text-base transition-all cursor-pointer hover:shadow-xs"

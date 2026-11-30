@@ -62,6 +62,15 @@ export async function submitContactMessage(input: unknown) {
     };
   }
 
+  const parsed = contactMessageSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Confira os dados informados.",
+    };
+  }
+
   const rateLimit = await consumeSecurityRateLimit(
     "contact-form",
     await requestFingerprint(),
@@ -83,18 +92,22 @@ export async function submitContactMessage(input: unknown) {
     };
   }
 
-  const parsed = contactMessageSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues[0]?.message ?? "Confira os dados informados.",
-    };
-  }
-
   // Campo invisivel usado para descartar envios automatizados sem criar registros.
   if (parsed.data.website) {
     return { success: true };
+  }
+
+  const emailRateLimit = await consumeSecurityRateLimit(
+    "contact-form-email",
+    parsed.data.email.toLowerCase(),
+    3,
+    60 * 60,
+  );
+  if (!emailRateLimit.allowed) {
+    return {
+      success: false,
+      error: "Já recebemos mensagens deste e-mail. Tente novamente mais tarde.",
+    };
   }
 
   const db = await getReadyDb().catch(() => null);

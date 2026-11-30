@@ -6,6 +6,7 @@
 
 import { COMPANY_INFO, CORE_SERVICES } from '@/data/services';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { readSiteSettings } from "@/lib/site-settings-server";
 
 function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
@@ -24,7 +25,10 @@ const AREA_SERVED = [
   { '@type': 'Place', name: 'Região Norte do Brasil' },
 ];
 
-export function OrganizationSchema() {
+export async function OrganizationSchema() {
+  const settings = await readSiteSettings();
+  const telephone = `+${settings.whatsapp}`;
+  const sameAs = [settings.instagramUrl, settings.facebookUrl, settings.linkedinUrl].filter(Boolean);
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -51,19 +55,19 @@ export function OrganizationSchema() {
           postalCode: COMPANY_INFO.postalCode,
           addressCountry: COMPANY_INFO.country,
         },
-        telephone: COMPANY_INFO.phoneE164,
-        email: COMPANY_INFO.email,
+        telephone,
+        ...(settings.email ? { email: settings.email } : {}),
         contactPoint: [
           {
             '@type': 'ContactPoint',
-            telephone: COMPANY_INFO.phoneE164,
-            email: COMPANY_INFO.email,
+            telephone,
+            ...(settings.email ? { email: settings.email } : {}),
             contactType: 'sales',
             areaServed: 'BR',
             availableLanguage: ['Portuguese'],
           },
         ],
-        sameAs: [COMPANY_INFO.instagramUrl],
+        sameAs,
       },
       {
         '@type': 'GeneralContractor',
@@ -84,8 +88,8 @@ export function OrganizationSchema() {
           postalCode: COMPANY_INFO.postalCode,
           addressCountry: COMPANY_INFO.country,
         },
-        telephone: COMPANY_INFO.phoneE164,
-        email: COMPANY_INFO.email,
+        telephone,
+        ...(settings.email ? { email: settings.email } : {}),
         areaServed: AREA_SERVED,
         geo: {
           '@type': 'GeoCoordinates',
@@ -114,7 +118,7 @@ export function OrganizationSchema() {
             },
           })),
         },
-        sameAs: [COMPANY_INFO.instagramUrl],
+        sameAs,
       },
       {
         '@type': 'WebSite',

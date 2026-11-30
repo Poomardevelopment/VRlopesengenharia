@@ -5,6 +5,8 @@ import { z } from "zod";
 import { getReadyDb } from "@/lib/db";
 import { checkSession, verifyAdminMutation } from "./actions";
 
+import { CONTACTS_LIST_LIMIT } from "./contact-limits";
+
 export const CONTACT_STATUSES = ["novo", "respondido", "arquivado"] as const;
 export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 
@@ -46,7 +48,7 @@ export async function getAdminContacts(): Promise<
       `SELECT id, name, company, email, phone, area, message, status, consent_at, created_at
        FROM contact_messages
        ORDER BY id DESC
-       LIMIT 200`,
+       LIMIT ${CONTACTS_LIST_LIMIT}`,
     );
 
     const contacts: AdminContactMessage[] = result.rows.map((row) => ({

@@ -9,6 +9,8 @@ import { AnalyticsScripts } from '@/components/analytics-scripts';
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_URL } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import '@/global.css';
+import { SiteSettingsProvider } from '@/components/site-settings-provider';
+import { readSiteSettings } from '@/lib/site-settings-server';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -73,11 +75,16 @@ export const metadata: Metadata = {
     : {}),
 };
 
-export default function RootLayout({
+// Contatos e redes vêm do banco (editáveis em /admin), então as páginas são geradas a cada acesso.
+export const dynamic = 'force-dynamic';
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const siteSettings = await readSiteSettings();
+
   return (
     <html lang="pt-BR">
       <head>
@@ -98,11 +105,13 @@ export default function RootLayout({
         </a>
         <OrganizationSchema />
         <Providers>
-          <Navbar />
-          <main id="main-content">{children}</main>
-          <Footer />
-          <Toaster />
-          <SonnerToaster richColors position="top-right" />
+          <SiteSettingsProvider value={siteSettings}>
+            <Navbar />
+            <main id="main-content">{children}</main>
+            <Footer />
+            <Toaster />
+            <SonnerToaster richColors position="top-right" />
+          </SiteSettingsProvider>
         </Providers>
       </body>
     </html>

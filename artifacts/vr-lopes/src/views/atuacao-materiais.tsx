@@ -1,16 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { 
   ArrowRight, 
-  CheckCircle2, 
-  Shield, 
   Settings, 
   FileText, 
-  HelpCircle, 
-  Calendar, 
   Hammer, 
   Package,
   Ship,
@@ -21,7 +16,9 @@ import {
   Truck
 } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import engIndustrialImg from "@assets/generated_images/eng-industrial.png";
+import engIndustrialImg from "@assets/generated_images/eng-industrial.webp";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const diferenciais = [
   {
@@ -93,7 +90,7 @@ const etapas = [
 ];
 
 export function AtuacaoMateriaisPage() {
-  if (false) return <div />;
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -423,7 +420,7 @@ export function AtuacaoMateriaisPage() {
               </div>
 
               <a
-                href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20uma%20cota%C3%A7%C3%A3o%20de%20materiais%20de%20constru%C3%A7%C3%A3o."
+                href={whatsappHref(settings, "Olá! Gostaria de solicitar uma cotação de materiais de construção.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base shrink-0"

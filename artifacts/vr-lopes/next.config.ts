@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     // Mantém as Server Actions limitadas; o upload de arquivos usa a rota
     // HTTP /api/admin/upload e aplica o limite de 8 MB por arquivo.
     serverActions: {
-      bodySizeLimit: "16mb",
+      bodySizeLimit: "1mb",
     },
   },
 };

@@ -39,11 +39,14 @@ function sessionHash(token: string): string {
 
 export async function requestFingerprint(): Promise<string> {
   const requestHeaders = await headers();
-  const cfIp = requestHeaders.get("cf-connecting-ip")?.trim();
-  const vercelIp = requestHeaders.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = requestHeaders.get("x-real-ip")?.trim();
-  const forwardedFor = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = cfIp || vercelIp || realIp || forwardedFor;
+  // Cada plataforma sobrescreve só os próprios cabeçalhos; os demais podem ser
+  // forjados pelo visitante para escapar do limite por IP.
+  const trustedHeaders = process.env.VERCEL
+    ? ["x-vercel-forwarded-for", "x-real-ip"]
+    : ["cf-connecting-ip", "x-real-ip", "x-forwarded-for"];
+  const ip = trustedHeaders
+    .map((name) => requestHeaders.get(name)?.split(",")[0]?.trim())
+    .find(Boolean);
 
   if (ip) {
     return sha256(ip.toLowerCase());

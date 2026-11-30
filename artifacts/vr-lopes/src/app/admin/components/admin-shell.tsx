@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Plus,
+  Share2,
   Users,
 } from "lucide-react";
 import {
@@ -26,6 +27,7 @@ export type AdminSection =
   | "obras"
   | "contatos"
   | "metricas"
+  | "redes"
   | "equipe";
 
 interface AdminShellProps {
@@ -88,6 +90,11 @@ export function AdminShell({
       id: "metricas",
       label: "Métricas",
       icon: BarChart3,
+    },
+    {
+      id: "redes",
+      label: "Contatos e redes",
+      icon: Share2,
     },
     {
       id: "equipe",

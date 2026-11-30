@@ -232,7 +232,7 @@ export function ProjectsPanel({
             <input
               type="search"
               aria-label="Buscar obras"
-              placeholder="Buscar por título, slug, localização, estilo ou categoria"
+              placeholder="Buscar por nome, localização, estilo ou categoria"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={`${ADMIN_INPUT_CLASS} pl-9 pr-8`}
@@ -435,8 +435,10 @@ export function ProjectsPanel({
                           <p className="truncate font-medium text-foreground max-w-[260px]">
                             {project.title}
                           </p>
-                          <p className="truncate font-mono text-xs text-muted-foreground max-w-[260px]">
-                            /{project.slug}
+                          <p className="truncate text-xs text-muted-foreground max-w-[260px]">
+                            {project.category.length > 0
+                              ? project.category.join(", ")
+                              : "—"}
                           </p>
                         </div>
                       </div>
@@ -576,8 +578,8 @@ export function ProjectsPanel({
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-border bg-background px-4 py-2.5">
-                <span className="truncate font-mono text-xs text-muted-foreground max-w-[140px]">
-                  /{project.slug}
+                <span className="truncate text-xs text-muted-foreground max-w-[160px]">
+                  {project.category.length > 0 ? project.category.join(", ") : "—"}
                 </span>
                 <div className="flex items-center gap-1">
                   <button

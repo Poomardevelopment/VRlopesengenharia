@@ -16,6 +16,8 @@ import { readProjectBySlug } from "@/lib/projects";
 import { optimizeProjectImage } from "@/lib/image-url";
 import { getYouTubeEmbedUrl, isSafeHttpsUrl } from "@/lib/project-media";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { whatsappHref } from "@/lib/site-settings";
+import { readSiteSettings } from "@/lib/site-settings-server";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -252,7 +254,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <ArrowRight size={17} aria-hidden="true" />
           </Link>
           <a
-            href={`https://wa.me/5592981141243?text=${encodeURIComponent(`Olá! Tenho interesse no projeto "${project.title}".`)}`}
+            href={whatsappHref(await readSiteSettings(), `Olá! Tenho interesse no projeto "${project.title}".`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"

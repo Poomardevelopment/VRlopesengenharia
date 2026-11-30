@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import {
   Shield,
@@ -10,12 +9,8 @@ import {
   ShieldCheck,
   Users,
   Briefcase,
-  Mail,
   AlertTriangle,
   FileText,
-  Lock,
-  ArrowRight,
-  Building2,
   Check
 } from "lucide-react";
 
@@ -47,12 +42,6 @@ const diretrizes = [
 ];
 
 export function CompliancePage() {
-  if (false) return (
-    <>
-      <PageHeader title="Transparência e compromisso" subtitle="Planejamento, acompanhamento técnico e clareza em cada etapa da contratação e execução." breadcrumbs={[{ label: "Sobre", href: "/sobre" }, { label: "Transparência e compromisso" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20"><div className="container mx-auto max-w-6xl px-6"><div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Como trabalhamos</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Segurança para o cliente em cada decisão.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">Nossa atuação combina capacidade técnica, planejamento, controle de qualidade, acompanhamento e compromisso com prazos e resultados.</p></div><div className="grid gap-5 md:grid-cols-3">{[["Escopo claro", "Levantamento das necessidades, projetos e especificações para definir a melhor solução."], ["Acompanhamento próximo", "Registro e acompanhamento das principais etapas da execução."], ["Responsabilidade contratual", "Garantia e suporte técnico observando a natureza do serviço, o contrato e a legislação aplicável."]].map(([title, description]) => <article key={title} className="rounded-2xl border border-border/70 bg-card p-7"><ShieldCheck className="mb-5 text-primary" size={26} /><h3 className="mb-2 text-xl font-display font-bold text-secondary dark:text-foreground">{title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{description}</p></article>)}</div><Link href="/contato" className="mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary/90">Fale com a equipe <ArrowRight size={17} /></Link></div></section>
-    </>
-  );
   return (
     <>
       <PageHeader
@@ -370,7 +359,7 @@ export function CompliancePage() {
             </a>
 
             <a
-              href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20um%20contato%20institucional%20com%20a%20diretoria%20da%20VR%20Lopes."
+              href={whatsappHref(settings, "Olá! Gostaria de um contato institucional com a diretoria da VR Lopes.")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-transparent text-white border-2 border-white/20 hover:border-primary hover:text-primary px-7 py-3.5 rounded-full font-semibold text-base transition-all cursor-pointer hover:shadow-xs"

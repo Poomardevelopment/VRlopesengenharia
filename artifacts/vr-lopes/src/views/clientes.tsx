@@ -1,22 +1,23 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { ArrowRight, Building2, Shield, Landmark, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Building2, Shield, Landmark } from "lucide-react";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const clientes = [
-  { name: "Hospital Militar de Área de Manaus (HMAM)", tipo: "Militar / Federal", sigla: "HMAM", logoSrc: "/client-logos/hmam.png" },
-  { name: "Comissão Regional de Obras da 12ª Região (CRO/12)", tipo: "Militar / Federal", sigla: "CRO/12", logoSrc: "/client-logos/cro12.png" },
-  { name: "12º Batalhão de Suprimentos", tipo: "Militar / Federal", sigla: "12º B SUP", logoSrc: "/client-logos/12-batalhao-suprimentos.png" },
-  { name: "Comando de Apoio da Aeronáutica", tipo: "Militar / Federal", sigla: "COMGAP", logoSrc: "/client-logos/comando-aeronautica.png" },
-  { name: "Batalhão de Comunicações de Selva (BCom Sel)", tipo: "Militar / Federal", sigla: "BCOM SEL", logoSrc: "/client-logos/bcom-sel.png" },
-  { name: "Grupo de Artilharia Antiaérea de Autodefesa (GAAAE)", tipo: "Militar / Federal", sigla: "GAAAE", logoSrc: "/client-logos/gaaae.png" },
-  { name: "Prefeitura Municipal de Amaturá – AM", tipo: "Municipal", sigla: "PMA", logoSrc: "/client-logos/prefeitura-amatura.png" },
-  { name: "Esgotec Saneamento", tipo: "Privado", sigla: "ESGOTEC", logoSrc: "/client-logos/esgotec.png" },
-  { name: "Paiva Construções", tipo: "Privado", sigla: "PAIVA", logoSrc: "/client-logos/paiva-construcoes.png" },
-  { name: "Condomínio Residencial Paradise River", tipo: "Privado", sigla: "PARADISE", logoSrc: "/client-logos/paradise-river.png" },
-  { name: "Condomínio Marina Rio Belo", tipo: "Privado", sigla: "MARINA", logoSrc: "/client-logos/marina-rio-belo.png" },
+  { name: "Hospital Militar de Área de Manaus (HMAM)", tipo: "Militar / Federal", sigla: "HMAM", logoSrc: "/client-logos/hmam.webp" },
+  { name: "Comissão Regional de Obras da 12ª Região (CRO/12)", tipo: "Militar / Federal", sigla: "CRO/12", logoSrc: "/client-logos/cro12.webp" },
+  { name: "12º Batalhão de Suprimentos", tipo: "Militar / Federal", sigla: "12º B SUP", logoSrc: "/client-logos/12-batalhao-suprimentos.webp" },
+  { name: "Comando de Apoio da Aeronáutica", tipo: "Militar / Federal", sigla: "COMGAP", logoSrc: "/client-logos/comando-aeronautica.webp" },
+  { name: "Batalhão de Comunicações de Selva (BCom Sel)", tipo: "Militar / Federal", sigla: "BCOM SEL", logoSrc: "/client-logos/bcom-sel.webp" },
+  { name: "Grupo de Artilharia Antiaérea de Autodefesa (GAAAE)", tipo: "Militar / Federal", sigla: "GAAAE", logoSrc: "/client-logos/gaaae.webp" },
+  { name: "Prefeitura Municipal de Amaturá – AM", tipo: "Municipal", sigla: "PMA", logoSrc: "/client-logos/prefeitura-amatura.webp" },
+  { name: "Esgotec Saneamento", tipo: "Privado", sigla: "ESGOTEC", logoSrc: "/client-logos/esgotec.webp" },
+  { name: "Paiva Construções", tipo: "Privado", sigla: "PAIVA", logoSrc: "/client-logos/paiva-construcoes.webp" },
+  { name: "Condomínio Residencial Paradise River", tipo: "Privado", sigla: "PARADISE", logoSrc: "/client-logos/paradise-river.webp" },
+  { name: "Condomínio Marina Rio Belo", tipo: "Privado", sigla: "MARINA", logoSrc: "/client-logos/marina-rio-belo.webp" },
 ];
 
 const tipoConfig: Record<string, { badge: string }> = {
@@ -26,14 +27,7 @@ const tipoConfig: Record<string, { badge: string }> = {
 };
 
 export function ClientesPage() {
-  if (false) return (
-    <>
-      <PageHeader title="Setores atendidos" subtitle="Atuação para clientes dos setores público e privado, de acordo com a natureza de cada empreendimento." breadcrumbs={[{ label: "Sobre", href: "/sobre" }, { label: "Setores atendidos" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20">
-        <div className="container mx-auto max-w-6xl px-6"><div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Experiência de atuação</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Soluções para diferentes contextos de obra.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">A V.R. Lopes atende demandas públicas, institucionais, residenciais, condominiais, comerciais e corporativas com acompanhamento técnico e planejamento.</p></div><div className="grid gap-5 md:grid-cols-2"><article className="rounded-2xl border border-border/70 bg-card p-7"><h3 className="mb-3 text-2xl font-display font-bold text-secondary dark:text-foreground">Setor público e institucional</h3><p className="text-muted-foreground">Escolas, creches, quadras esportivas, Unidades Básicas de Saúde e instalações das Forças Armadas.</p></article><article className="rounded-2xl border border-border/70 bg-card p-7"><h3 className="mb-3 text-2xl font-display font-bold text-secondary dark:text-foreground">Setor privado</h3><p className="text-muted-foreground">Residências de médio e alto padrão, condomínios residenciais e comerciais, empresas e edificações corporativas.</p></article></div><Link href="/contato" className="mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary/90">Fale com a equipe <ArrowRight size={17} /></Link></div>
-      </section>
-    </>
-  );
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -165,7 +159,7 @@ export function ClientesPage() {
           </div>
 
           <a
-            href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20apresentar%20um%20projeto%20para%20a%20equipe%20de%20engenharia."
+            href={whatsappHref(settings, "Olá! Gostaria de apresentar um projeto para a equipe de engenharia.")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base shrink-0"

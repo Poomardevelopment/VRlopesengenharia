@@ -3,6 +3,8 @@ import { ContactForm } from "@/components/contact-form";
 import { PageHeader } from "@/components/page-header";
 import { BreadcrumbSchema } from "@/components/schema";
 import { createPageMetadata } from "@/lib/seo";
+import { formatPhone } from "@/lib/site-settings";
+import { readSiteSettings } from "@/lib/site-settings-server";
 
 export const metadata = createPageMetadata({
   title: "Contato e Orçamento de Obras em Manaus",
@@ -17,7 +19,9 @@ export const metadata = createPageMetadata({
   ],
 });
 
-export default function ContatoPage() {
+export default async function ContatoPage() {
+  const settings = await readSiteSettings();
+
   return (
     <>
       <BreadcrumbSchema items={[{ name: "Contato", path: "/contato" }]} />
@@ -50,12 +54,14 @@ export default function ContatoPage() {
               </p>
               <p className="flex items-center gap-3">
                 <Phone className="shrink-0 text-primary" size={18} />
-                (92) 98114-1243
+                {formatPhone(settings.whatsapp)}
               </p>
-              <p className="flex items-center gap-3">
-                <Mail className="shrink-0 text-primary" size={18} />
-                contato@vrlopes.com.br
-              </p>
+              {settings.email ? (
+                <p className="flex items-center gap-3">
+                  <Mail className="shrink-0 text-primary" size={18} />
+                  {settings.email}
+                </p>
+              ) : null}
             </div>
 
             <div className="mt-8 rounded-2xl border border-border/70 bg-card p-6">

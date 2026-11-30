@@ -51,7 +51,7 @@ export function middleware(request: NextRequest) {
         "frame-ancestors 'none'",
         "form-action 'self'",
         "script-src 'self' 'unsafe-inline'",
-        "style-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data: https:",
         "connect-src 'self' https:",

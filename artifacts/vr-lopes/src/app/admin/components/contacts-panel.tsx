@@ -24,6 +24,7 @@ import {
   deleteContactMessage,
   updateContactStatus,
 } from "../contact-admin-actions";
+import { CONTACTS_LIST_LIMIT } from "../contact-limits";
 import {
   ADMIN_BUTTON_DANGER,
   ADMIN_BUTTON_SECONDARY,
@@ -184,6 +185,13 @@ export function ContactsPanel({
           </button>
         }
       />
+
+      {contacts.length >= CONTACTS_LIST_LIMIT ? (
+        <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+          Mostrando as {CONTACTS_LIST_LIMIT} mensagens mais recentes. As anteriores continuam
+          salvas no banco; exclua as que não precisa mais para vê-las aqui.
+        </p>
+      ) : null}
 
       <section className="rounded-sm border border-border bg-card p-4 space-y-3">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">

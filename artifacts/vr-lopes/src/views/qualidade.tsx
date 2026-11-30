@@ -1,20 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { 
   Award, 
-  CheckCircle2, 
   ShieldCheck, 
   ArrowRight,
-  Sparkles,
   FlaskConical,
   BookOpen,
   FileCheck2,
   Users,
   HardHat
 } from "lucide-react";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const pilares = [
   {
@@ -58,12 +57,7 @@ const compromissos = [
 ];
 
 export function QualidadePage() {
-  if (false) return (
-    <>
-      <PageHeader title="Qualidade e acompanhamento técnico" subtitle="Planejamento, controle de qualidade e acompanhamento próximo durante todo o contrato." breadcrumbs={[{ label: "Sobre", href: "/sobre" }, { label: "Qualidade" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20"><div className="container mx-auto max-w-6xl px-6"><div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Nosso método</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Mais segurança desde a contratação até a pós-entrega.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">A gestão dos serviços é orientada pela análise inicial, planejamento, acompanhamento técnico, controle de qualidade e compromisso com prazos e resultados.</p></div><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">{[["Equipe qualificada", "Profissionais preparados para acompanhar todas as etapas do serviço."], ["Planejamento", "Escopo, materiais, mão de obra, equipamentos, logística e cronograma."], ["Controle de qualidade", "Acompanhamento da execução e registros da evolução das atividades."], ["Suporte pós-entrega", "Disponibilidade técnica após a conclusão e garantia conforme o contrato."]].map(([title, description]) => <article key={title} className="rounded-2xl border border-border/70 bg-card p-6"><ShieldCheck className="mb-5 text-primary" size={26} /><h3 className="mb-2 text-lg font-display font-bold text-secondary dark:text-foreground">{title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{description}</p></article>)}</div><Link href="/contato" className="mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary/90">Solicitar análise técnica <ArrowRight size={17} /></Link></div></section>
-    </>
-  );
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -175,7 +169,7 @@ export function QualidadePage() {
             Entre em contato com nossos engenheiros para apresentar seu projeto ou solicitar um orçamento detalhado com rigor e transparência.
           </p>
           <a
-            href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20os%20engenheiros%20sobre%20um%20projeto."
+            href={whatsappHref(settings, "Olá! Gostaria de conversar com os engenheiros sobre um projeto.")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base"

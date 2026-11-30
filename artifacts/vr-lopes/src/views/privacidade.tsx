@@ -51,10 +51,10 @@ export function PrivacidadePage() {
           <div className="border-t border-border/60 pt-10 space-y-8 text-sm sm:text-base text-muted-foreground leading-relaxed">
             <div>
               <h3 className="text-xl sm:text-2xl font-display font-bold text-secondary dark:text-foreground mb-2">
-                1. Cookies técnicos
+                1. Cookies e analytics para melhorar sua experiência
               </h3>
               <p>
-                O site não utiliza Google Analytics nem cookies de publicidade ou de medição de audiência. Cookies técnicos podem ser usados somente quando necessários ao funcionamento de recursos específicos, como autenticação administrativa.
+                Utilizamos ferramentas de analytics e medição de audiência (como Google Analytics e Meta Pixel, quando ativos no portal), além de cookies técnicos essenciais ao funcionamento do site. Esses recursos nos ajudam a entender como os visitantes navegam pelas páginas, identificar conteúdos mais relevantes e aprimorar continuamente a experiência do usuário, sem comercializar dados pessoais.
               </p>
             </div>
 

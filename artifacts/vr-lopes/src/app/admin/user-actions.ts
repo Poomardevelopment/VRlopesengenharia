@@ -6,6 +6,8 @@ import { hashPassword, verifyPassword } from "@/lib/auth-password";
 import { getReadyDb } from "@/lib/db";
 import {
   type AdminRole,
+  clearSecurityRateLimit,
+  consumeSecurityRateLimit,
   getAdminSessionToken,
   isSameOriginRequest,
   revokeAllUserSessions,
@@ -333,6 +335,21 @@ export async function changeOwnPassword(
     return { success: false, error: "Banco de dados indisponível." };
   }
 
+  const rateLimit = await consumeSecurityRateLimit(
+    "admin-change-password",
+    String(current.id),
+    5,
+    15 * 60,
+  );
+  if (!rateLimit.allowed) {
+    return {
+      success: false,
+      error: rateLimit.configured
+        ? "Muitas tentativas. Aguarde alguns minutos e tente novamente."
+        : "Não foi possível alterar a senha agora.",
+    };
+  }
+
   try {
     const result = await db.execute({
       sql: `SELECT password_hash FROM admin_users WHERE id = ? LIMIT 1`,
@@ -348,6 +365,7 @@ export async function changeOwnPassword(
       args: [hashPassword(parsed.data), new Date().toISOString(), current.id],
     });
 
+    await clearSecurityRateLimit("admin-change-password", String(current.id));
     const currentToken = await getAdminSessionToken();
     await revokeAllUserSessions(current.id, currentToken);
     return { success: true };

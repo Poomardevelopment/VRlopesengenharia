@@ -10,9 +10,7 @@ import {
   Droplets, 
   TreePine, 
   ShieldCheck, 
-  ArrowRight,
-  SunMedium,
-  CheckCircle2
+  ArrowRight
 } from "lucide-react";
 
 const pilaresEsg = [
@@ -57,12 +55,6 @@ const metasAmbientais = [
 ];
 
 export function SustentabilidadePage() {
-  if (false) return (
-    <>
-      <PageHeader title="Compromisso em cada obra" subtitle="Planejamento, qualidade executiva e responsabilidade na condução dos serviços contratados." breadcrumbs={[{ label: "Sobre", href: "/sobre" }, { label: "Compromisso" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20"><div className="container mx-auto max-w-6xl px-6"><div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Gestão responsável</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Cuidar do patrimônio também é acompanhar bem a execução.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">A V.R. Lopes orienta os serviços por planejamento, controle de qualidade, acompanhamento técnico e suporte após a entrega, sempre considerando as características de cada intervenção.</p></div><div className="grid gap-5 md:grid-cols-3">{[["Planejamento", "Definição do escopo, materiais, equipe, logística e cronograma."], ["Qualidade executiva", "Acompanhamento das atividades e registros fotográficos quando aplicáveis."], ["Suporte técnico", "Disponibilidade durante a execução e no período de pós-entrega."]].map(([title, description]) => <article key={title} className="rounded-2xl border border-border/70 bg-card p-7"><CheckCircle2 className="mb-5 text-primary" size={26} /><h3 className="mb-2 text-xl font-display font-bold text-secondary dark:text-foreground">{title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{description}</p></article>)}</div><Link href="/contato" className="mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary/90">Fale com a equipe <ArrowRight size={17} /></Link></div></section>
-    </>
-  );
   return (
     <>
       <PageHeader

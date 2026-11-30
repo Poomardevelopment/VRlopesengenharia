@@ -2,21 +2,20 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import engPublicaImg from "@assets/generated_images/eng-publica.jpg";
-import engResidencialImg from "@assets/generated_images/eng-residencial.jpg";
-import engCondominiosImg from "@assets/generated_images/eng-condominios.jpg";
-import engIndustrialImg from "@assets/generated_images/eng-industrial.png";
-// import p1Img from "@assets/generated_images/team-placeholder-1.jpg";
-// import p2Img from "@assets/generated_images/team-placeholder-2.jpg";
-// import p3Img from "@assets/generated_images/team-placeholder-3.jpg";
-// import p4Img from "@assets/generated_images/team-placeholder-4.jpg";
-import { ArrowRight, Building2, Home, Building, PackageSearch, Mail, Phone, MapPin, MessageCircle, Target, Eye, Users, Instagram, Scale, Compass, HardHat, CalendarCheck, Leaf, Lightbulb, HeartHandshake, ShieldCheck } from "lucide-react";
+import engPublicaImg from "@assets/generated_images/eng-publica.webp";
+import engResidencialImg from "@assets/generated_images/eng-residencial.webp";
+import engCondominiosImg from "@assets/generated_images/eng-condominios.webp";
+import engIndustrialImg from "@assets/generated_images/eng-industrial.webp";
+import { ArrowRight, Building2, Home, Building, PackageSearch, Mail, MapPin, Target, Eye, Users, Instagram, Scale, Compass, HardHat, CalendarCheck, Leaf, Lightbulb, HeartHandshake } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { Hero } from "@/components/hero";
 import { ContactForm } from "@/components/contact-form";
 import { LocationMap } from "@/components/location-map";
 import type { Project } from "@/data/project";
-import { COMPANY_INFO, CORE_SERVICES } from "@/data/services";
+import { CORE_SERVICES } from "@/data/services";
 import { optimizeProjectImage } from "@/lib/image-url";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { formatPhone, instagramHandle, whatsappHref } from "@/lib/site-settings";
 
 /* ───────── DATA ───────── */
 const SERVICE_VISUALS = {
@@ -29,77 +28,54 @@ const SERVICE_VISUALS = {
 const serviceAreas = CORE_SERVICES.map((service) => ({
   href: service.path,
   icon: SERVICE_VISUALS[service.id].icon,
-  title: service.name,
-  desc: service.description,
+  title: service.shortTitle,
+  desc: service.shortDescription,
   image: SERVICE_VISUALS[service.id].image,
 }));
 
 type Client = {
   name: string;
   shortName: string;
-  logoSrc?: string;
+  logoSrc: string;
+  logoClass?: string;
 };
 
 const clients: Client[] = [
-  { name: "Hospital Militar de Área de Manaus", shortName: "HMAM", logoSrc: "/client-logos/hmam.png" },
-  { name: "CRO 12ª Região", shortName: "CRO/12", logoSrc: "/client-logos/cro12.png" },
-  {
-    name: "12º Btl. de Suprimentos",
-    shortName: "12º B SUP",
-    logoSrc: "/client-logos/12-batalhao-suprimentos.png",
-  },
-  { name: "Comando de Apoio da Aeronáutica", shortName: "COMGAP", logoSrc: "/client-logos/comando-aeronautica.png" },
-  { name: "BCom Sel", shortName: "BCOM SEL", logoSrc: "/client-logos/bcom-sel.png" },
-  { name: "GAAAE", shortName: "GAAAE", logoSrc: "/client-logos/gaaae.png" },
-  {
-    name: "Pref. Municipal de Amaturá – AM",
-    shortName: "PMA",
-    logoSrc: "/client-logos/prefeitura-amatura.png",
-  },
-  { name: "Esgotec", shortName: "ESGOTEC", logoSrc: "/client-logos/esgotec.png" },
-  { name: "Paiva Construções", shortName: "PAIVA", logoSrc: "/client-logos/paiva-construcoes.png" },
-  { name: "Cond. Paradise River", shortName: "PARADISE", logoSrc: "/client-logos/paradise-river.png" },
-  { name: "Cond. Marina Rio Belo", shortName: "MARINA", logoSrc: "/client-logos/marina-rio-belo.png" },
+  { name: "Hospital Militar de Área de Manaus", shortName: "HMAM", logoSrc: "/client-logos/hmam.webp" },
+  { name: "CRO 12ª Região", shortName: "CRO/12", logoSrc: "/client-logos/cro12.webp", logoClass: "scale-110" },
+  { name: "12º Btl. de Suprimentos", shortName: "12º B SUP", logoSrc: "/client-logos/12-batalhao-suprimentos.webp" },
+  { name: "Comando de Apoio da Aeronáutica", shortName: "COMGAP", logoSrc: "/client-logos/comando-aeronautica.webp" },
+  { name: "BCom Sel", shortName: "1º BCOM SL", logoSrc: "/client-logos/bcom-sel.webp", logoClass: "scale-[1.35]" },
+  { name: "GAAAE", shortName: "12º GAAAE SL", logoSrc: "/client-logos/gaaae.webp", logoClass: "scale-[1.15]" },
+  { name: "Pref. Municipal de Amaturá, AM", shortName: "Amaturá", logoSrc: "/client-logos/prefeitura-amatura.webp" },
+  { name: "Esgotec", shortName: "Esgotec", logoSrc: "/client-logos/esgotec.webp" },
+  { name: "Paiva Construções", shortName: "Paiva", logoSrc: "/client-logos/paiva-construcoes.webp", logoClass: "rounded-full object-cover" },
+  { name: "Cond. Paradise River", shortName: "Paradise River", logoSrc: "/client-logos/paradise-river.webp", logoClass: "rounded-md object-cover" },
+  { name: "Cond. Marina Rio Belo", shortName: "Marina Rio Belo", logoSrc: "/client-logos/marina-rio-belo.webp", logoClass: "scale-[1.45]" },
 ];
 
-function ClientMark({ client }: { client: Client }) {
+function ClientMark({ client, decorative }: { client: Client; decorative: boolean }) {
   return (
-    <div className="relative flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-primary/15 bg-background px-1.5 text-center">
-      <span className="text-[9px] font-bold leading-tight tracking-[0.08em] text-primary">{client.shortName}</span>
-      {client.logoSrc && (
-        <img
-          src={client.logoSrc}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          width={56}
-          height={44}
-          className="absolute inset-0 h-full w-full bg-white object-contain p-1"
-          onError={(event) => {
-            event.currentTarget.style.display = "none";
-          }}
-        />
-      )}
-    </div>
+    <li aria-hidden={decorative || undefined} title={client.name} className="flex w-48 shrink-0 flex-col items-center gap-4 px-3 text-center sm:w-60">
+      <div className="h-28 w-28 overflow-hidden sm:h-36 sm:w-36">
+        <img src={client.logoSrc} alt="" loading="eager" decoding="async" width={144} height={144} className={`h-full w-full object-contain ${client.logoClass ?? ""}`} />
+      </div>
+      <span className="whitespace-nowrap text-base font-bold text-secondary sm:text-lg">{client.shortName}</span>
+    </li>
   );
 }
 
 function ContactSection() {
+  const settings = useSiteSettings();
   return (
     <section id="contato" className="py-24 bg-muted/30 border-t border-border/40">
       <div className="container mx-auto px-6 max-w-7xl">
 
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="h-[2px] w-10 bg-primary" />
-            <span className="text-muted-foreground font-bold uppercase tracking-widest text-xs">Fale Conosco</span>
-            <div className="h-[2px] w-10 bg-primary" />
-          </div>
           <h2 className="text-4xl md:text-5xl lg:text-5xl font-display font-bold leading-tight">
-            <span className="text-secondary block">Tem um Projeto em Mente?</span>
-            <span className="text-primary block mt-1">Vamos Conversar!</span>
+            <span className="text-secondary block">Solicite um orçamento</span>
+            <span className="text-primary block mt-1">para a sua obra</span>
           </h2>
         </div>
 
@@ -111,7 +87,7 @@ function ContactSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-7 flex flex-col justify-between"
+            className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 sm:p-8"
           >
             <ContactForm />
           </motion.div>
@@ -122,75 +98,55 @@ function ContactSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.15 }}
-            className="lg:col-span-5 bg-secondary text-white rounded-3xl p-8 md:p-12 shadow-xl flex flex-col justify-between space-y-8 relative overflow-hidden"
+            className="lg:col-span-5 flex flex-col justify-between gap-8 rounded-2xl bg-secondary p-6 sm:p-10 text-white"
           >
-            {/* Background ambient glow & icon */}
-            <div className="absolute top-0 right-0 p-8 text-white/5 pointer-events-none">
-              <Building2 size={130} />
-            </div>
-            <div className="absolute -bottom-12 -right-12 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+            <ul className="divide-y divide-white/15">
+              {[
+                { icon: FaWhatsapp, label: "WhatsApp", value: formatPhone(settings.whatsapp), href: whatsappHref(settings) },
+                ...(settings.email
+                  ? [{ icon: Mail, label: "E-mail", value: settings.email, href: `mailto:${settings.email}` }]
+                  : []),
+                { icon: Instagram, label: "Instagram", value: instagramHandle(settings.instagramUrl), href: settings.instagramUrl },
+                { icon: MapPin, label: "Endereço", value: "Rua Itaqueraima, 638, Qd. D-32, Lt. 16, Novo Aleixo, Manaus – AM, CEP 69098-204", href: "https://maps.google.com/?q=Rua+Itaqueraima+638+Novo+Aleixo+Manaus+AM+69098-204" },
+                { icon: CalendarCheck, label: "Horário de atendimento", value: "Segunda a sexta, 08:00 às 18:00" },
+              ].map((item) => {
+                const content = (
+                  <>
+                    <item.icon size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
+                    <span className="min-w-0">
+                      <span className="block text-sm text-white/70">{item.label}</span>
+                      <span className="mt-1 block break-words text-base font-semibold leading-relaxed">{item.value}</span>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={item.label}>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.href.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                        className="flex gap-4 py-5 transition-colors hover:text-primary"
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <div className="flex gap-4 py-5">{content}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
 
-            <div className="space-y-8 relative z-10">
-
-              {/* Address */}
-              <div>
-                <h3 className="text-2xl font-display font-bold text-white mb-2">Endereço</h3>
-                <p className="text-white/80 text-sm leading-relaxed">
-                  Rua Itaqueraima, 638, Qd. D-32, Lt. 16<br />
-                  Novo Aleixo, Manaus – AM<br />
-                  CEP: 69098-204
-                </p>
-              </div>
-
-              {/* Contact */}
-              <div>
-                <h3 className="text-2xl font-display font-bold text-white mb-2">Contato</h3>
-                <p className="text-white/80 text-sm leading-relaxed">
-                  WhatsApp: (92) 98114-1243<br />
-                  E-mail: contato@vrlopes.com.br
-                </p>
-              </div>
-
-              {/* Open Time */}
-              <div>
-                <h3 className="text-2xl font-display font-bold text-white mb-2">Horário de Atendimento</h3>
-                <p className="text-white/80 text-sm leading-relaxed">
-                  Segunda a Sexta-feira: 08:00 – 18:00
-                </p>
-              </div>
-            </div>
-
-            {/* Social Media / Stay Connected */}
-            <div className="relative z-10 pt-6 border-t border-white/10">
-              <h3 className="text-2xl font-display font-bold text-white mb-4">Conecte-se</h3>
-              <div className="flex items-center gap-3">
-                <a
-                  href={COMPANY_INFO.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram @vrlopes.engenharia"
-                  className="w-11 h-11 rounded-full bg-primary flex items-center justify-center text-white hover:scale-110 hover:bg-primary/90 transition-all shadow-sm"
-                >
-                  <Instagram size={20} />
-                </a>
-                <a
-                  href="https://wa.me/5592981141243"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp (92) 98114-1243"
-                  className="w-11 h-11 rounded-full bg-primary flex items-center justify-center text-white hover:scale-110 hover:bg-primary/90 transition-all shadow-sm"
-                >
-                  <MessageCircle size={20} />
-                </a>
-                <a
-                  href="mailto:contato@vrlopes.com.br"
-                  aria-label="E-mail contato@vrlopes.com.br"
-                  className="w-11 h-11 rounded-full bg-primary flex items-center justify-center text-white hover:scale-110 hover:bg-primary/90 transition-all shadow-sm"
-                >
-                  <Mail size={20} />
-                </a>
-              </div>
-            </div>
+            <a
+              href={whatsappHref(settings)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-3 rounded-lg border-2 border-white/30 px-6 py-4 font-bold transition-colors hover:border-white hover:bg-white hover:text-secondary"
+            >
+              <FaWhatsapp size={22} aria-hidden="true" />
+              Chamar no WhatsApp
+            </a>
           </motion.div>
         </div>
 
@@ -202,8 +158,8 @@ function ContactSection() {
                 <MapPin size={20} />
               </div>
               <div>
-                <p className="font-display font-bold text-white text-base">Onde estamos localizados</p>
-                <p className="text-white/70 text-xs sm:text-sm">Rua Itaqueraima, 638, Qd. D-32, Lt. 16 – Novo Aleixo, Manaus / AM – CEP: 69098-204</p>
+                <p className="font-display font-bold text-white text-base">Sede em Manaus</p>
+                <p className="text-white/70 text-xs sm:text-sm">Rua Itaqueraima, 638, Qd. D-32, Lt. 16, Novo Aleixo, Manaus / AM, CEP 69098-204</p>
               </div>
             </div>
             <a
@@ -239,51 +195,26 @@ export function HomePage({
       <Hero projectImages={heroImages} />
 
       {/* ── Clientes e parceiros ── */}
-      <section className="overflow-hidden border-b border-border/40 bg-background py-16">
+      <section className="overflow-hidden border-b border-border/40 bg-card py-16">
         <div className="container mx-auto px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Clientes e parceiros</p>
-            <h2 className="text-3xl font-display font-bold text-foreground md:text-4xl">Quem já confiou em nosso trabalho.</h2>
+            <h2 className="text-3xl font-display font-bold text-foreground md:text-4xl">Clientes e parceiros</h2>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-              Empresas, condomínios e instituições públicas atendidos por nós ao longo de sua trajetória.
+              Órgãos militares, prefeituras, condomínios e empresas atendidos no Amazonas.
             </p>
           </div>
         </div>
 
         <div className="relative mt-10 overflow-hidden">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-background to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-background to-transparent" />
-          <div className="flex w-max gap-4 animate-marquee py-2 pl-6">
-            {[...clients, ...clients].map((client, index) => (
-              <div
-                key={`client-row-one-${client.name}-${index}`}
-                role="img"
-                aria-label={`Cliente: ${client.name}`}
-                className="inline-flex shrink-0 items-center gap-3 rounded-xl border border-border/70 bg-card px-5 py-3 shadow-sm"
-              >
-                <ClientMark client={client} />
-                <span className="text-sm font-semibold text-foreground">{client.name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-card to-transparent sm:w-40" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-card to-transparent sm:w-40" />
 
-        <div className="relative mt-4 overflow-hidden">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-background to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-background to-transparent" />
-          <div className="flex w-max gap-4 animate-marquee-reverse py-2 pl-6">
-            {[...clients].reverse().concat([...clients].reverse()).map((client, index) => (
-              <div
-                key={`client-row-two-${client.name}-${index}`}
-                role="img"
-                aria-label={`Cliente: ${client.name}`}
-                className="inline-flex shrink-0 items-center gap-3 rounded-xl border border-border/70 bg-muted/40 px-5 py-3 shadow-sm"
-              >
-                <ClientMark client={client} />
-                <span className="text-sm font-semibold text-muted-foreground">{client.name}</span>
-              </div>
+          {/* Lista duplicada para o loop sem emenda; sem gap, para -50% fechar exato */}
+          <ul className="flex w-max animate-marquee py-3">
+            {[...clients, ...clients].map((client, index) => (
+              <ClientMark key={`${client.name}-${index}`} client={client} decorative={index >= clients.length} />
             ))}
-          </div>
+          </ul>
         </div>
 
         <div className="container mx-auto px-6 text-center">
@@ -291,7 +222,7 @@ export function HomePage({
             href="/clientes"
             className="mt-8 inline-flex items-center gap-3 rounded-full border-2 border-secondary/15 px-6 py-3 font-semibold text-secondary transition-all hover:border-primary hover:text-primary"
           >
-            Conheça todos os clientes
+            Conhecer clientes
             <ArrowRight size={16} className="text-primary" />
           </Link>
         </div>
@@ -309,19 +240,15 @@ export function HomePage({
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="h-[2px] w-10 bg-primary" />
-                <span className="text-muted-foreground font-bold uppercase tracking-widest text-sm">Nossa Essência</span>
-              </div>
-              <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 leading-tight flex flex-col">
-                <span className="text-primary">Mais do que obras,</span>
-                <span className="text-secondary">edificamos legados.</span>
+              <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold mb-6 leading-tight flex flex-col">
+                <span className="text-primary">Do planejamento</span>
+                <span className="text-secondary">à entrega da obra.</span>
               </h2>
               <p className="text-muted-foreground text-xl mb-6 leading-relaxed">
-                Nascemos a partir da experiência de profissionais da engenharia e construção civil, com o propósito de oferecer soluções completas para obras, reformas, manutenção e serviços técnicos nos setores público e privado, unindo capacidade técnica, planejamento, qualidade executiva e compromisso com resultados.
+                Atuamos nos setores público e privado em Manaus e no Amazonas, reunindo engenharia, execução de obras, reformas e manutenção predial.
               </p>
-              <Link href="/sobre" className="inline-flex items-center gap-2 text-primary font-semibold hover:gap-3 transition-all bg-transparent border-2 border-primary px-5 py-2.5 rounded-full hover:bg-primary hover:text-white">
-                Saiba mais <ArrowRight size={18} />
+              <Link href="/sobre" className="inline-flex items-center gap-2 text-primary font-semibold border-2 border-primary px-5 py-2.5 rounded-full transition-colors hover:bg-primary hover:text-white">
+                Sobre a empresa <ArrowRight size={18} />
               </Link>
             </motion.div>
 
@@ -337,45 +264,27 @@ export function HomePage({
                 {
                   icon: Target,
                   title: "Missão",
-                  text: "Conduzir projetos e obras com precisão técnica, organização e responsabilidade, transformando demandas complexas em entregas sólidas e bem executadas."
+                  text: "Conduzir projetos e obras com precisão técnica, organização e responsabilidade para entregar estruturas duráveis."
                 },
                 {
                   icon: Eye,
                   title: "Visão",
-                  text: "Ser uma referência em engenharia no Amazonas e na Região Norte pela consistência do nosso trabalho, pela confiança que geramos e pela qualidade do que deixamos como legado."
+                  text: "Ser referência em engenharia no Amazonas e na Região Norte pela consistência executiva e confiança nas entregas."
                 },
                 {
                   icon: Users,
                   title: "Propósito",
-                  text: "Criar estruturas que resolvem o presente e continuam fazendo sentido no futuro, com impacto real para clientes, comunidades e território."
+                  text: "Construir edificações e infraestruturas seguras que atendam às necessidades de clientes e comunidades."
                 },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  className="group relative bg-white dark:bg-card border border-border/80 hover:border-primary/50 rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-start gap-5 sm:gap-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden"
-                >
-                  {/* Marca d'água decorativa com o ícone no fundo */}
-                  <div className="absolute -right-5 -bottom-5 text-primary/[0.04] dark:text-primary/[0.07] group-hover:text-primary/[0.09] group-hover:scale-110 group-hover:-rotate-6 transition-all duration-500 pointer-events-none">
-                    <item.icon size={130} strokeWidth={1} />
-                  </div>
-
-                  {/* Barra lateral de destaque no hover */}
-                  <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-transparent group-hover:bg-primary transition-colors duration-300" />
-
-                  {/* Badge de Ícone Proporcional e Destacado */}
-                  <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white group-hover:shadow-lg group-hover:shadow-primary/25 transition-all duration-300">
-                    <item.icon className="w-8 h-8 sm:w-14 sm:h-14 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.75} />
-                  </div>
-
-                  {/* Conteúdo */}
-                  <div className="relative z-10 flex-1">
-                    <h3 className="font-display font-bold text-secondary dark:text-foreground text-xl sm:text-2xl group-hover:text-primary transition-colors mb-2">
-                      {item.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-                      {item.text}
-                    </p>
-                  </div>
+              ].map((item) => (
+                <div key={item.title} className="bg-card border border-border rounded-2xl p-6 sm:p-7">
+                  <h3 className="flex items-center gap-3 font-display font-bold text-secondary dark:text-foreground text-xl sm:text-2xl mb-2">
+                    <item.icon size={24} strokeWidth={2} className="shrink-0 text-primary" aria-hidden="true" />
+                    {item.title}
+                  </h3>
+                  <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
+                    {item.text}
+                  </p>
                 </div>
               ))}
             </motion.div>
@@ -384,20 +293,12 @@ export function HomePage({
         </div>
       </section>
 
-
-
-
       {/* ── Áreas de Atuação ── */}
       <section className="py-24 bg-muted/40">
         <div className="container mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <div className="flex items-center justify-center gap-3 mb-5">
-              <div className="h-[2px] w-10 bg-primary" />
-              <span className="text-muted-foreground font-bold uppercase tracking-widest text-xs">Áreas de Atuação</span>
-              <div className="h-[2px] w-10 bg-primary" />
-            </div>
-            <h2 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">Especialidade em cada frente.</h2>
-            <p className="text-muted-foreground text-lg">Atendimento especializado para cada segmento.</p>
+            <h2 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">Áreas de atuação</h2>
+            <p className="text-muted-foreground text-lg">Frentes especializadas para obras novas, reformas prediais, setor público e suprimentos.</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
@@ -465,7 +366,7 @@ export function HomePage({
               href="/atuacao"
               className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5 transition-all group cursor-pointer"
             >
-              <span>Ver Todas as Áreas</span>
+              <span>Ver todas as áreas</span>
               <div className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-white group-hover:translate-x-0.5 transition-transform">
                 <ArrowRight size={16} />
               </div>
@@ -477,12 +378,11 @@ export function HomePage({
       {/* ── Catálogo ── */}
       <section className="bg-background py-24">
         <div className="container mx-auto max-w-6xl px-6">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Catálogo de projetos</p>
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <h2 className="text-4xl font-display font-bold text-secondary md:text-5xl">Projetos publicados pela equipe.</h2>
+              <h2 className="text-4xl font-display font-bold text-secondary md:text-5xl">Obras e projetos</h2>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-                Obras e projetos reais cadastrados pela equipe no catálogo oficial.
+                Projetos residenciais e edificações executadas ou prontas para construir.
               </p>
             </div>
             <Link
@@ -505,7 +405,7 @@ export function HomePage({
                   <div className="relative h-56 overflow-hidden bg-secondary">
                     <img
                       src={optimizeProjectImage(project.images[0], { width: 900, quality: 72 })}
-                      alt={`${project.title} — imagem principal`}
+                      alt={`${project.title}, imagem principal`}
                       width={900}
                       height={560}
                       loading="lazy"
@@ -531,22 +431,15 @@ export function HomePage({
             </div>
           ) : (
             <div className="mt-12 rounded-2xl border border-dashed border-border bg-muted/20 p-10 text-center text-muted-foreground">
-              Nenhum projeto foi publicado no catálogo ainda.
+              Nenhum projeto publicado no momento. Consulte nossas frentes de atuação ou fale com a equipe.
             </div>
           )}
         </div>
       </section>
 
       {/* ── Valores ── */}
-      <section className="py-24 bg-secondary text-white relative overflow-hidden">
-
-        {/* Subtle Architectural Blueprint Grid & Crosshairs */}
-        <div className="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
-        <div className="absolute top-8 right-8 text-primary/40 text-2xl font-mono select-none pointer-events-none">+</div>
-        <div className="absolute bottom-8 right-8 text-primary/40 text-2xl font-mono select-none pointer-events-none">+</div>
-        <div className="absolute top-1/2 left-4 text-white/10 text-xl font-mono select-none pointer-events-none">+</div>
-
-        <div className="container mx-auto px-6 relative z-10">
+      <section className="bg-secondary py-24 text-white">
+        <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
 
             {/* Left Column: Heading & Description */}
@@ -557,100 +450,76 @@ export function HomePage({
               transition={{ duration: 0.6 }}
               className="lg:col-span-5"
             >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="h-[2px] w-10 bg-primary" />
-                <span className="text-primary font-bold uppercase tracking-widest text-xs">Nossos Valores</span>
-              </div>
-
-              <h2 className="text-4xl md:text-5xl lg:text-5xl font-display font-bold text-white mb-6 leading-[1.15]">
-                Princípios que dão estrutura a cada entrega<span className="text-primary">.</span>
+              <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6 leading-[1.15]">
+                Princípios de execução
               </h2>
 
-              <p className="text-white/70 text-base md:text-lg mb-10 leading-relaxed font-light">
-                Nossa forma de trabalhar é guiada por rigor técnico, responsabilidade e respeito por tudo o que uma obra impacta — prazo, segurança, território e pessoas.
+              <p className="text-white/75 text-lg mb-8 leading-relaxed">
+                Conduzimos cada contrato com controle técnico, cumprimento de cronograma e responsabilidade com segurança, meio ambiente e pessoas.
               </p>
 
               <Link
                 href="/sobre"
-                className="inline-flex items-center gap-4 bg-primary text-white font-semibold px-8 py-4 text-base hover:bg-primary/90 hover:shadow-lg transition-all [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] group cursor-pointer"
+                className="inline-flex items-center gap-3 rounded-lg bg-primary px-8 py-4 font-bold text-white transition-colors hover:bg-primary/90"
               >
-                <span>Conheça nossa essência</span>
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                Conheça nossa essência
+                <ArrowRight size={18} />
               </Link>
             </motion.div>
 
-            {/* Right Column: 8 Architectural Value Cards */}
+            {/* Coluna direita: valores */}
             <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
               {[
                 {
                   icon: Scale,
-                  title: "Ética e Transparência",
-                  desc: "Clareza nas relações, confiança em cada decisão.",
+                  title: "Ética e transparência",
+                  desc: "Clareza nas relações e confiança em cada decisão.",
                 },
                 {
                   icon: Compass,
-                  title: "Excelência Técnica",
-                  desc: "Precisão na execução, qualidade em cada detalhe.",
+                  title: "Excelência técnica",
+                  desc: "Precisão na execução e controle em cada etapa.",
                 },
                 {
                   icon: HardHat,
-                  title: "Segurança em Primeiro Lugar",
-                  desc: "Prevenção em cada etapa, cuidado em cada escolha.",
+                  title: "Segurança em primeiro lugar",
+                  desc: "Prevenção contínua e normas rígidas em canteiro.",
                 },
                 {
                   icon: CalendarCheck,
-                  title: "Cumprimento de Prazos",
-                  desc: "Compromisso com cronogramas e entregas.",
+                  title: "Cumprimento de prazos",
+                  desc: "Compromisso com cronogramas e entregas acordadas.",
                 },
                 {
                   icon: Leaf,
-                  title: "Respeito ao Meio Ambiente",
-                  desc: "Obras que constroem hoje, preservam o amanhã.",
+                  title: "Respeito ao meio ambiente",
+                  desc: "Obras planejadas com gestão de resíduos e conformidade.",
                 },
                 {
                   icon: Users,
-                  title: "Valorização das Pessoas",
-                  desc: "Respeito, desenvolvimento e reconhecimento.",
+                  title: "Valorização das pessoas",
+                  desc: "Respeito, capacitação e reconhecimento da equipe local.",
                 },
                 {
                   icon: Lightbulb,
-                  title: "Inovação Contínua",
-                  desc: "Novas soluções para entregar o melhor sempre.",
+                  title: "Inovação contínua",
+                  desc: "Compatibilização de projetos e métodos atuais.",
                 },
                 {
                   icon: HeartHandshake,
-                  title: "Responsabilidade Social",
-                  desc: "Gerar impacto positivo onde atuamos.",
+                  title: "Responsabilidade social",
+                  desc: "Impacto positivo e duradouro onde atuamos.",
                 },
-              ].map((item, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
-                  className="relative bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-primary/50 transition-all duration-300 p-4.5 rounded-sm flex items-center gap-4 group [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)] cursor-default"
-                >
-                  {/* Subtle technical crosshair mark */}
-                  <div className="absolute bottom-1.5 right-2 text-white/20 group-hover:text-primary/70 text-xs font-mono select-none transition-colors">
-                    +
-                  </div>
-
-                  {/* Circular Orange Outlined Icon */}
-                  <div className="w-12 h-12 rounded-full border border-primary/50 bg-primary/10 flex items-center justify-center text-primary shrink-0 group-hover:scale-105 group-hover:border-primary group-hover:bg-primary/20 transition-all">
-                    <item.icon className="w-5 h-5 text-primary" strokeWidth={1.8} />
-                  </div>
-
-                  {/* Text content */}
-                  <div>
-                    <h3 className="text-white font-display font-bold text-sm md:text-base leading-snug group-hover:text-primary transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-white/60 text-xs leading-relaxed mt-0.5">
-                      {item.desc}
-                    </p>
-                  </div>
-                </motion.div>
+              ].map((item) => (
+                <div key={item.title} className="rounded-xl border border-white/15 bg-white/[0.04] p-6">
+                  <h3 className="flex items-start gap-3 font-display text-base md:text-lg font-bold leading-snug text-white">
+                    <item.icon size={22} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/75">
+                    {item.desc}
+                  </p>
+                </div>
               ))}
             </div>
           </div>

@@ -1,9 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { ShieldAlert, Info, UserCheck, Mail } from "lucide-react";
+import { ShieldAlert, Info, UserCheck, Mail, ArrowRight } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 export function LGPDPage() {
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -79,17 +84,38 @@ export function LGPDPage() {
 
             <div>
               <h3 className="text-xl sm:text-2xl font-display font-bold text-secondary dark:text-foreground mb-2">
-                3. Contato do Encarregado de Proteção de Dados (DPO)
+                3. Canal para Atendimento LGPD
               </h3>
               <p className="mb-4">
-                Para exercer seus direitos legais de acesso, alteração, portabilidade ou eliminação definitiva de dados pessoais da nossa base, entre em contato direto com o nosso Encarregado de Proteção de Dados (DPO) através do canal exclusivo:
+                Para exercer seus direitos legais de acesso, alteração, portabilidade ou eliminação definitiva de dados pessoais da nossa base, entre em contato pelos nossos canais oficiais de atendimento:
               </p>
-              
-              <div className="inline-flex items-center gap-3 p-4 bg-muted/50 border border-border rounded-xl">
-                <Mail className="text-primary shrink-0" size={20} />
-                <a href="mailto:dpo@vrlopes.com.br" className="text-primary font-bold hover:underline">
-                  dpo@vrlopes.com.br
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/contato"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-primary/90"
+                >
+                  <span>Solicitar pelo formulário de contato</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <a
+                  href={whatsappHref(settings, "Olá! Gostaria de tratar sobre uma solicitação referente à LGPD.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-5 py-3 text-sm font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+                >
+                  <FaWhatsapp size={16} aria-hidden="true" className="text-primary" />
+                  <span>Atendimento via WhatsApp</span>
                 </a>
+                {settings.email ? (
+                  <a
+                    href={`mailto:${settings.email}?subject=${encodeURIComponent("Solicitação LGPD - VR Lopes Engenharia")}`}
+                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-5 py-3 text-sm font-bold text-primary transition-colors hover:border-primary"
+                  >
+                    <Mail size={16} aria-hidden="true" />
+                    <span>{settings.email}</span>
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>

@@ -25,10 +25,10 @@ export default async function Page() {
   }
 
   const heroImages = [
-    "/hero/house-01.png",
-    "/hero/house-02.png",
-    "/hero/house-03.png",
-    "/hero/house-04.png",
+    "/hero/house-01.webp",
+    "/hero/house-02.webp",
+    "/hero/house-03.webp",
+    "/hero/house-04.webp",
   ];
 
   return <HomePage projects={homeProjects ?? []} heroImages={heroImages} />;

@@ -61,8 +61,8 @@ export function ProjectDetailSheet({
                   <SheetTitle className="font-display text-lg font-semibold text-foreground">
                     {project.title}
                   </SheetTitle>
-                  <p className="mt-1 font-mono text-xs text-muted-foreground truncate">
-                    /projetos/{project.slug}
+                  <p className="mt-1 text-xs text-muted-foreground truncate">
+                    {project.location || "Localização não informada"}
                   </p>
                 </div>
                 <ProjectStatusBadge status={project.status} />

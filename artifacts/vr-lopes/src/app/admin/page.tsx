@@ -5,6 +5,7 @@ import { getAdminUsers } from "./user-actions";
 import { getAdminContacts } from "./contact-admin-actions";
 import { getSiteTrackingSummary } from "./metrics-actions";
 import { AdminDashboardClient } from "./dashboard-client";
+import { readSiteSettings } from "@/lib/site-settings-server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,12 +16,13 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
-  const [projectsResult, membersResult, contactsResult, tracking] =
+  const [projectsResult, membersResult, contactsResult, tracking, settings] =
     await Promise.all([
       getAdminProjects(),
       getAdminUsers(),
       getAdminContacts(),
       getSiteTrackingSummary(),
+      readSiteSettings(),
     ]);
 
   const initialError = !projectsResult.success
@@ -35,6 +37,7 @@ export default async function AdminPage() {
       initialContacts={contactsResult.data}
       initialMembers={membersResult.data}
       initialTracking={tracking}
+      initialSettings={settings}
       initialError={initialError}
       currentUser={currentUser}
     />

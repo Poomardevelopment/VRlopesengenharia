@@ -82,6 +82,20 @@ export async function createProject(input: unknown): Promise<ProjectMutationResu
     revalidateProjectPages();
     return { success: true, data: project };
   } catch (error) {
+    if (error instanceof Error && error.message === "DUPLICATE_SLUG") {
+      try {
+        const uniqueSuffix = Date.now().toString(36).slice(-4);
+        const fallbackSlug = `${parsed.data.slug.slice(0, 174)}-${uniqueSuffix}`;
+        const project = await insertProject({
+          ...parsed.data,
+          slug: fallbackSlug,
+        });
+        revalidateProjectPages();
+        return { success: true, data: project };
+      } catch (retryError) {
+        return { success: false, error: mutationError(retryError) };
+      }
+    }
     return { success: false, error: mutationError(error) };
   }
 }

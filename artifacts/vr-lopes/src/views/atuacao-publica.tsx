@@ -1,17 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { 
   ArrowRight, 
-  CheckCircle2, 
   Shield, 
   Settings, 
   FileText, 
-  HelpCircle, 
-  Calendar, 
-  Hammer, 
   MapPin,
   Building2,
   Ship,
@@ -19,7 +14,9 @@ import {
   HardHat
 } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import engPublicaImg from "@assets/generated_images/eng-publica.jpg";
+import engPublicaImg from "@assets/generated_images/eng-publica.webp";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const beneficios = [
   {
@@ -68,7 +65,7 @@ const etapas = [
 ];
 
 export function AtuacaoPublicaPage() {
-  if (false) return <div />;
+  const settings = useSiteSettings();
   return (
     <>
       <PageHeader
@@ -104,8 +101,7 @@ export function AtuacaoPublicaPage() {
                   Atuamos na execução de obras públicas e institucionais nos âmbitos municipal, estadual e federal. Nossa estrutura técnica é preparada para atender as rígidas exigências técnicas e administrativas que os contratos governamentais demandam.
                 </p>
                 <p>
-                  Atuamos na construção e reforma de escolas, creches, unidades de saúde (UBS), arenas esportivas, pavimentação asfáltica, drenagem e limpeza urbana.
-	Além de SIINAP, SICRO e informativo SBC. Garantindo durabilidade máxima mesmo sob as condições climáticas e geográficas mais desafiadoras da Região Norte.
+                  Atuamos na construção e reforma de escolas, creches, unidades de saúde (UBS), arenas esportivas, pavimentação asfáltica, drenagem e limpeza urbana, com orçamentação aderente às referências SINAPI, SICRO e Informativo SBC, garantindo durabilidade máxima mesmo sob as condições climáticas e geográficas mais desafiadoras da Região Norte.
                 </p>
               </div>
 
@@ -324,8 +320,8 @@ export function AtuacaoPublicaPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            <motion.div 
+          <div className="grid md:grid-cols-3 gap-6">
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -339,11 +335,11 @@ export function AtuacaoPublicaPage() {
                 Quadras Esportivas e Pavimentação Urbana
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Implantação de complexos poliesportivos e pavimentação asfáltica de vias urbanas com mobilização logística completa de balsas pela calha do Rio Solimões. Galpão Classe II 12º BSUP e GAAE. BCOM. Adequação e ampliação do estande de tiros. ADEQUAÇÃO DO PAVILHÃO RANCHO. Entre outros.
+                Implantação de complexos poliesportivos e pavimentação asfáltica de vias urbanas com mobilização logística completa de balsas pela calha do Rio Solimões.
               </p>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -358,7 +354,26 @@ export function AtuacaoPublicaPage() {
                 Hospital Militar de Área de Manaus (HMAM)
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Execução de contratos recorrentes de manutenção corretiva, engenharia civil estrutural, alvenaria e instalações elétricas/hidráulicas em instalações militares.
+                Execução de contratos recorrentes de manutenção corretiva, engenharia civil estrutural, alvenaria e instalações elétricas e hidráulicas em instalações militares.
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="p-8 bg-white dark:bg-card border border-border/70 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 group hover:border-primary/40"
+            >
+              <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-3">
+                <MapPin size={16} />
+                <span>Manaus – AM</span>
+              </div>
+              <h3 className="font-display font-bold text-xl text-secondary dark:text-foreground mb-3 group-hover:text-primary transition-colors">
+                Unidades Militares (12º B Sup, GAAAE e BCom)
+              </h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Execução de Galpão Classe II para o 12º Batalhão de Suprimentos e GAAAE, adequações no BCom, ampliação de estande de tiros e reforma de pavilhão de rancho.
               </p>
             </motion.div>
           </div>
@@ -413,7 +428,7 @@ export function AtuacaoPublicaPage() {
               </div>
 
               <a
-                href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20sobre%20engenharia%20p%C3%BAblica%20e%20obras%20institucionais."
+                href={whatsappHref(settings, "Olá! Gostaria de conversar sobre engenharia pública e obras institucionais.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base shrink-0"

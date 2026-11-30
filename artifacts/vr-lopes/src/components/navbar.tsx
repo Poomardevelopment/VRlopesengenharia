@@ -3,8 +3,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, MessageCircle, LogIn } from "lucide-react";
+import { Menu, X, ChevronDown, LogIn } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { cn } from "@/lib/utils";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const NAV_ITEMS = [
   { href: "/", label: "Início" },
@@ -32,6 +35,7 @@ const NAV_ITEMS = [
 ];
 
 export function Navbar() {
+  const settings = useSiteSettings();
   const location = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -68,7 +72,7 @@ export function Navbar() {
         mobileMenuOpen
           ? "bg-navbar-background border-b border-border py-4 shadow-lg"
           : isScrolled
-            ? "bg-navbar-background/30 backdrop-blur-md border-b border-border/10 py-3 shadow-sm"
+            ? "bg-navbar-background/95 backdrop-blur-md border-b border-border/60 py-3 shadow-sm"
             : "bg-navbar-background border-b border-border/30 py-5 shadow-sm"
       )}
     >
@@ -183,12 +187,12 @@ export function Navbar() {
             <span>Entrar</span>
           </Link>
           <a
-            href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20equipe%20da%20VR%20Lopes%20Engenharia."
+            href={whatsappHref(settings, "Olá! Gostaria de conversar com a equipe da VR Lopes Engenharia.")}
             target="_blank"
             rel="noopener noreferrer"
             className={cn("ml-2 px-5 py-2.5 rounded-full font-semibold text-sm border transition-all cursor-pointer inline-flex items-center gap-2 shadow-xs hover:border-primary hover:text-primary", buttonBorderClass)}
           >
-            <MessageCircle size={15} />
+            <FaWhatsapp size={17} aria-hidden="true" />
             <span>Fale Conosco</span>
           </a>
         </div>
@@ -243,12 +247,12 @@ export function Navbar() {
               <span>Entrar (Área do Integrante)</span>
             </Link>
             <a
-              href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20equipe%20da%20VR%20Lopes%20Engenharia."
+              href={whatsappHref(settings, "Olá! Gostaria de conversar com a equipe da VR Lopes Engenharia.")}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 text-center border border-navbar-foreground/30 text-navbar-foreground px-6 py-3 rounded-full font-semibold hover:bg-primary hover:text-white hover:border-primary transition-colors cursor-pointer"
             >
-              <MessageCircle size={16} />
+              <FaWhatsapp size={18} aria-hidden="true" />
               <span>Fale Conosco no WhatsApp</span>
             </a>
           </div>

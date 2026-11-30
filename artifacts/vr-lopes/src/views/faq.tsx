@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { PageHeader } from "@/components/page-header";
 import { 
   Accordion, 
@@ -12,18 +11,12 @@ import {
 import { 
   MessageCircle, 
   HelpCircle, 
-  FileText, 
-  Clock, 
-  MapPin, 
-  ShieldCheck,
   Search,
-  ArrowRight,
-  CreditCard,
-  Building2,
-  CalendarCheck
+  ArrowRight
 } from "lucide-react";
-import Link from "next/link";
 import { FAQ_ITEMS } from "@/data/faq";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const faqs = FAQ_ITEMS;
 
@@ -37,6 +30,7 @@ const categories = [
 ];
 
 export function FAQPage() {
+  const settings = useSiteSettings();
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -147,7 +141,7 @@ export function FAQPage() {
               </div>
 
               <a
-                href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida%20com%20a%20equipe%20de%20engenharia."
+                href={whatsappHref(settings, "Olá! Gostaria de tirar uma dúvida com a equipe de engenharia.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-4 bg-primary text-white font-semibold pl-8 pr-2.5 py-2.5 rounded-full hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer shadow-md text-base shrink-0"

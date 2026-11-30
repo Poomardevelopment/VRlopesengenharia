@@ -34,17 +34,43 @@ const imageReferenceSchema = z
     }
   }, "Use uma URL http(s) ou um caminho local iniciado por /.");
 
+function normalizeWebLink(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed.replace(/^http:\/\//i, "https://");
+  }
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
 const youtubeUrlSchema = z
   .string()
-  .trim()
-  .max(2048, "A URL do YouTube é muito longa.")
-  .refine((value) => !value || Boolean(getYouTubeVideoId(value)), "Informe um link válido de vídeo do YouTube.");
+  .transform(normalizeWebLink)
+  .pipe(
+    z
+      .string()
+      .max(2048, "O link do YouTube é muito longo.")
+      .refine(
+        (value) => !value || Boolean(getYouTubeVideoId(value)),
+        "Cole um link válido de vídeo do YouTube.",
+      ),
+  );
 
 const tour360UrlSchema = z
   .string()
-  .trim()
-  .max(2048, "A URL do tour 360 é muito longa.")
-  .refine((value) => !value || isSafeHttpsUrl(value), "O tour 360 deve usar uma URL HTTPS válida.");
+  .transform(normalizeWebLink)
+  .pipe(
+    z
+      .string()
+      .max(2048, "O link da visita virtual é muito longo.")
+      .refine(
+        (value) => !value || isSafeHttpsUrl(value),
+        "Cole um link válido para a visita virtual 360°.",
+      ),
+  );
 
 export const projectInputSchema = z.object({
   title: shortText("Título", 160),

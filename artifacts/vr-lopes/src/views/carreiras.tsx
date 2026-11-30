@@ -6,20 +6,16 @@ import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/hooks/use-toast";
 import {
   Send,
-  CheckCircle2,
   Shield,
   Users,
   Award,
   BookOpen,
-  Clock,
   AlertCircle,
-  MapPin,
-  Briefcase,
   HardHat,
-  HeartHandshake,
-  ArrowRight,
-  Sparkles
+  HeartHandshake
 } from "lucide-react";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { whatsappHref } from "@/lib/site-settings";
 
 const culturaPilares = [
   {
@@ -67,40 +63,14 @@ const beneficios = [
   }
 ];
 
-const vagas = [
-  {
-    title: "Encarregado Geral de Obras",
-    location: "Manaus e Interior (AM)",
-    type: "Banco de Talentos",
-    requirements: "Experiência prévia comprovada em leitura de projetos executivos, coordenação de equipes de campo, controle de suprimentos e diários de obra."
-  },
-  {
-    title: "Pedreiro / Carpinteiro / Armador",
-    location: "Manaus / Obras Ativas",
-    type: "Banco de Talentos",
-    requirements: "Experiência em alvenaria estrutural, montagem de fôrmas de madeira e armação de ferragens conforme normas técnicas da ABNT."
-  },
-  {
-    title: "Auxiliar de Almoxarifado e Logística",
-    location: "Manaus - Base Operacional",
-    type: "Banco de Talentos",
-    requirements: "Organização de estoque de ferramentas, cimento, insumos e apoio na cubagem de cargas para transporte terrestre e fluvial."
-  },
-  {
-    title: "Engenheiro Civil / Estagiário de Engenharia",
-    location: "Manaus (AM)",
-    type: "Banco de Talentos",
-    requirements: "Acompanhamento de cronogramas físicos e financeiros, medições de contratos, elaboração de relatórios técnicos e orçamentação."
-  }
-];
-
 export function CarreirasPage() {
+  const settings = useSiteSettings();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     nome: "",
     email: "",
     telefone: "",
-    area: "Construção / Obras",
+    area: "Construção / Obras Civis",
     mensagem: ""
   });
 
@@ -174,11 +144,9 @@ Apresentação: ${messageSanitized || "Não informada"}
 Estou com meu currículo em PDF preparado para envio!`;
 
     const encodedMessage = encodeURIComponent(messageText);
-    const whatsappUrl = `https://wa.me/5592981141243?text=${encodedMessage}`;
+    const whatsappUrl = `${whatsappHref(settings)}?text=${encodedMessage}`;
 
-    setTimeout(() => {
-      window.open(whatsappUrl, "_blank");
-    }, 1500);
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
