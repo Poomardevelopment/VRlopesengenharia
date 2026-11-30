@@ -103,6 +103,7 @@ const SCHEMA_STATEMENTS: readonly string[] = [
     phone TEXT NOT NULL,
     area TEXT NOT NULL,
     message TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'novo',
     consent_at TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   )`,
@@ -385,6 +386,15 @@ export async function getReadyDb(): Promise<DbClient | null> {
     schemaReadyPromise = (async () => {
       await client.execute("PRAGMA foreign_keys = ON");
       await client.batch([...SCHEMA_STATEMENTS], "write");
+      const contactCols = await client.execute("PRAGMA table_info(contact_messages)");
+      const hasStatusColumn = contactCols.rows.some(
+        (row) => String(row.name ?? "").toLowerCase() === "status",
+      );
+      if (!hasStatusColumn) {
+        await client.execute(
+          "ALTER TABLE contact_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'novo'",
+        );
+      }
     })().catch((error) => {
       schemaReadyPromise = null;
       throw error;

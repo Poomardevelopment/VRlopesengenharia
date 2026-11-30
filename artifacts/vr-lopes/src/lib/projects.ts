@@ -40,6 +40,8 @@ function fromRow(row: DbRow): Project {
     tour360Url: row.tour_360_url ? String(row.tour_360_url) : "",
     status: String(row.status ?? "Pronto para Construir") as ProjectStatus,
     tagDestaque: row.featured_label ? String(row.featured_label) : "",
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
   };
 }
 
@@ -268,4 +270,33 @@ export async function removeProject(id: number): Promise<void> {
   if (deletedImages.length > 0) {
     await deleteUnusedProjectImages(deletedImages);
   }
+}
+
+export async function updateProjectStatusRow(
+  id: number,
+  status: ProjectStatus,
+): Promise<Project> {
+  const db = await getReadyDb();
+  if (!db) throw new Error("DATABASE_NOT_CONFIGURED");
+
+  const result = await db.execute({
+    sql: `UPDATE projects SET status = ?, updated_at = ? WHERE id = ? RETURNING *`,
+    args: [status, new Date().toISOString(), id],
+  });
+
+  const row = result.rows[0];
+  if (!row) throw new Error("PROJECT_NOT_FOUND");
+  return fromRow(row);
+}
+
+export async function readProjectById(id: number): Promise<Project | null> {
+  const db = await getReadyDb();
+  if (!db) throw new Error("DATABASE_NOT_CONFIGURED");
+
+  const result = await db.execute({
+    sql: `SELECT * FROM projects WHERE id = ? LIMIT 1`,
+    args: [id],
+  });
+  const row = result.rows[0];
+  return row ? fromRow(row) : null;
 }

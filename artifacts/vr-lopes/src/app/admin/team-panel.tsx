@@ -2,15 +2,23 @@
 
 import { useState } from "react";
 import {
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
   Power,
-  Shield,
   Trash2,
   UserPlus,
-  Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { AdminRole } from "@/lib/security";
 import {
   type AdminMember,
@@ -20,6 +28,16 @@ import {
   resetAdminUserPassword,
   toggleAdminUserActive,
 } from "./user-actions";
+import {
+  ADMIN_BUTTON_PRIMARY,
+  ADMIN_BUTTON_SECONDARY,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_SELECT_CLASS,
+  AdminConfirmDialog,
+  AdminSectionHeader,
+  formatDateTimePtBr,
+} from "./components/admin-primitives";
 
 interface AdminTeamPanelProps {
   currentUser: {
@@ -28,28 +46,15 @@ interface AdminTeamPanelProps {
     email: string;
     role: AdminRole;
   };
-  initialMembers: AdminMember[];
+  members: AdminMember[];
+  onMembersChange: (next: AdminMember[]) => void;
 }
 
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10";
-const labelClass = "block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5";
-
-function formatDate(iso: string | null): string {
-  if (!iso) return "Nunca acessou";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelProps) {
-  const [members, setMembers] = useState<AdminMember[]>(initialMembers);
+export function AdminTeamPanel({
+  currentUser,
+  members,
+  onMembersChange,
+}: AdminTeamPanelProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,7 +66,16 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
   const [newOwnPassword, setNewOwnPassword] = useState("");
   const [changingOwnPassword, setChangingOwnPassword] = useState(false);
 
+  const [resetTarget, setResetTarget] = useState<AdminMember | null>(null);
+  const [resetPasswordValue, setResetPasswordValue] = useState("");
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetting, setResetting] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState<AdminMember | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const isOwner = currentUser.role === "owner";
+  const activeCount = members.filter((m) => m.active).length;
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,12 +88,12 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
       return;
     }
 
-    setMembers((prev) => [...prev, res.data]);
+    onMembersChange([...members, res.data]);
     setName("");
     setEmail("");
     setPassword("");
     setRole("member");
-    toast.success(`Integrante ${res.data.name} cadastrado com sucesso.`);
+    toast.success(`Integrante ${res.data.name} cadastrado.`);
   };
 
   const handleToggleActive = async (member: AdminMember) => {
@@ -93,8 +107,8 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
       return;
     }
 
-    setMembers((prev) =>
-      prev.map((m) => (m.id === member.id ? { ...m, active: nextActive } : m)),
+    onMembersChange(
+      members.map((m) => (m.id === member.id ? { ...m, active: nextActive } : m)),
     );
     toast.success(
       nextActive
@@ -103,41 +117,40 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
     );
   };
 
-  const handleResetPassword = async (member: AdminMember) => {
-    const nextPassword = window.prompt(
-      `Digite a nova senha para ${member.name} (mínimo 8 caracteres):`,
-    );
-    if (!nextPassword) return;
+  const handleConfirmResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetTarget) return;
 
-    setBusyId(member.id);
-    const res = await resetAdminUserPassword(member.id, nextPassword);
-    setBusyId(null);
+    setResetting(true);
+    const res = await resetAdminUserPassword(resetTarget.id, resetPasswordValue);
+    setResetting(false);
 
     if (!res.success) {
       toast.error(res.error);
       return;
     }
 
-    toast.success(`Senha de ${member.name} redefinida com sucesso.`);
+    toast.success(`Senha de ${resetTarget.name} redefinida.`);
+    setResetTarget(null);
+    setResetPasswordValue("");
+    setShowResetPassword(false);
   };
 
-  const handleDelete = async (member: AdminMember) => {
-    const confirmed = window.confirm(
-      `Remover permanentemente o integrante "${member.name}" (${member.email})?`,
-    );
-    if (!confirmed) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
 
-    setBusyId(member.id);
-    const res = await deleteAdminUser(member.id);
-    setBusyId(null);
+    setDeleting(true);
+    const res = await deleteAdminUser(deleteTarget.id);
+    setDeleting(false);
 
     if (!res.success) {
       toast.error(res.error);
       return;
     }
 
-    setMembers((prev) => prev.filter((m) => m.id !== member.id));
-    toast.success(`Integrante ${member.name} removido.`);
+    onMembersChange(members.filter((m) => m.id !== deleteTarget.id));
+    toast.success(`Integrante ${deleteTarget.name} removido.`);
+    setDeleteTarget(null);
   };
 
   const handleChangeOwnPassword = async (e: React.FormEvent) => {
@@ -153,125 +166,129 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
 
     setCurrentPassword("");
     setNewOwnPassword("");
-    toast.success("Sua senha foi atualizada.");
+    toast.success("Senha atualizada.");
   };
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-display font-bold text-slate-900 flex items-center gap-2.5">
-            <Users size={22} className="text-primary" />
-            <span>Integrantes com Acesso</span>
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Gerencie quem pode entrar no painel para cadastrar e editar obras.
-          </p>
-        </div>
-        <div className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3.5 py-2 rounded-xl">
-          {members.filter((m) => m.active).length} ativo(s) de {members.length} cadastrado(s)
-        </div>
-      </div>
+    <div className="space-y-6">
+      <AdminSectionHeader
+        title="Equipe e acesso"
+        meta={`${activeCount} ativo(s) de ${members.length} cadastrado(s)`}
+      />
 
-      {/* Lista de integrantes */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="overflow-hidden rounded-sm border border-border bg-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-border bg-background text-xs font-medium text-muted-foreground">
               <tr>
-                <th className="px-5 py-3.5 font-bold">Integrante</th>
-                <th className="px-5 py-3.5 font-bold">Perfil</th>
-                <th className="px-5 py-3.5 font-bold">Status</th>
-                <th className="px-5 py-3.5 font-bold">Último acesso</th>
-                {isOwner && <th className="px-5 py-3.5 font-bold text-right">Ações</th>}
+                <th className="px-5 py-3 font-medium">Integrante</th>
+                <th className="px-4 py-3 font-medium">Perfil</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Último acesso</th>
+                {isOwner ? (
+                  <th className="px-5 py-3 text-right font-medium">Ações</th>
+                ) : null}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {members.map((member) => {
                 const isSelf = member.id === currentUser.id;
                 const isBusy = busyId === member.id;
                 return (
-                  <tr key={member.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-5 py-4">
-                      <div className="font-semibold text-slate-900 flex items-center gap-2">
+                  <tr
+                    key={member.id}
+                    className="transition-colors duration-150 ease-out hover:bg-muted/40"
+                  >
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-2 font-medium text-foreground">
                         <span>{member.name}</span>
-                        {isSelf && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                        {isSelf ? (
+                          <span className="rounded-sm border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
                             Você
                           </span>
-                        )}
+                        ) : null}
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5">{member.email}</div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {member.email}
+                      </p>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
+                        className={`inline-flex rounded-sm border px-2 py-0.5 text-xs font-medium ${
                           member.role === "owner"
-                            ? "bg-indigo-50 text-indigo-700 border border-indigo-200/80"
-                            : "bg-slate-100 text-slate-700 border border-slate-200/80"
+                            ? "border-secondary/30 bg-secondary/10 text-secondary"
+                            : "border-border bg-muted text-foreground"
                         }`}
                       >
-                        <Shield size={12} />
                         {member.role === "owner" ? "Administrador" : "Integrante"}
                       </span>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
+                        className={`inline-flex rounded-sm border px-2 py-0.5 text-xs font-medium ${
                           member.active
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-                            : "bg-rose-50 text-rose-700 border border-rose-200/80"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                            : "border-red-200 bg-red-50 text-red-700"
                         }`}
                       >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            member.active ? "bg-emerald-500" : "bg-rose-500"
-                          }`}
-                        />
                         {member.active ? "Ativo" : "Desativado"}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-xs text-slate-500">
-                      {formatDate(member.lastLoginAt)}
+                    <td className="px-4 py-3.5 text-xs tabular-nums text-muted-foreground whitespace-nowrap">
+                      {member.lastLoginAt
+                        ? formatDateTimePtBr(member.lastLoginAt)
+                        : "Nunca acessou"}
                     </td>
-                    {isOwner && (
-                      <td className="px-5 py-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                    {isOwner ? (
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handleResetPassword(member)}
+                            onClick={() => {
+                              setResetTarget(member);
+                              setResetPasswordValue("");
+                              setShowResetPassword(false);
+                            }}
+                            aria-label={`Redefinir senha de ${member.name}`}
                             title="Redefinir senha"
-                            className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer disabled:opacity-50"
+                            className="rounded-sm border border-border bg-background p-1.5 text-muted-foreground transition-colors duration-150 ease-out hover:border-primary/40 hover:text-foreground disabled:opacity-50 cursor-pointer"
                           >
-                            <KeyRound size={15} />
+                            <KeyRound size={14} />
                           </button>
-                          {!isSelf && (
+                          {!isSelf ? (
                             <>
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() => handleToggleActive(member)}
-                                title={member.active ? "Desativar acesso" : "Reativar acesso"}
-                                className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-amber-600 hover:border-amber-300 transition-colors cursor-pointer disabled:opacity-50"
+                                onClick={() => void handleToggleActive(member)}
+                                aria-label={
+                                  member.active
+                                    ? `Desativar ${member.name}`
+                                    : `Reativar ${member.name}`
+                                }
+                                title={
+                                  member.active ? "Desativar acesso" : "Reativar acesso"
+                                }
+                                className="rounded-sm border border-border bg-background p-1.5 text-muted-foreground transition-colors duration-150 ease-out hover:border-amber-300 hover:text-amber-700 disabled:opacity-50 cursor-pointer"
                               >
-                                <Power size={15} />
+                                <Power size={14} />
                               </button>
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() => handleDelete(member)}
+                                onClick={() => setDeleteTarget(member)}
+                                aria-label={`Remover ${member.name}`}
                                 title="Remover integrante"
-                                className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-300 transition-colors cursor-pointer disabled:opacity-50"
+                                className="rounded-sm border border-border bg-background p-1.5 text-muted-foreground transition-colors duration-150 ease-out hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 cursor-pointer"
                               >
-                                <Trash2 size={15} />
+                                <Trash2 size={14} />
                               </button>
                             </>
-                          )}
+                          ) : null}
                         </div>
                       </td>
-                    )}
+                    ) : null}
                   </tr>
                 );
               })}
@@ -280,22 +297,18 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
         </div>
       </div>
 
-      {/* Formulários: Novo Integrante (Owner) + Alterar Própria Senha */}
-      <div className="grid lg:grid-cols-2 gap-6">
-        {isOwner && (
+      <div className="grid gap-6 lg:grid-cols-2">
+        {isOwner ? (
           <form
             onSubmit={handleCreate}
-            className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs space-y-4"
+            className="rounded-sm border border-border bg-card p-5 space-y-4"
           >
-            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-              <UserPlus size={18} className="text-primary" />
-              <h3 className="font-display font-bold text-slate-900">
-                Cadastrar novo integrante
-              </h3>
-            </div>
+            <h2 className="border-b border-border pb-3 font-display text-base font-semibold text-foreground">
+              Cadastrar integrante
+            </h2>
 
             <div>
-              <label htmlFor="member-name" className={labelClass}>
+              <label htmlFor="member-name" className={ADMIN_LABEL_CLASS}>
                 Nome
               </label>
               <input
@@ -307,12 +320,12 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
                 placeholder="Ex.: Maria Oliveira"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className={inputClass}
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label htmlFor="member-email" className={labelClass}>
+              <label htmlFor="member-email" className={ADMIN_LABEL_CLASS}>
                 E-mail de acesso
               </label>
               <input
@@ -322,13 +335,13 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
                 placeholder="maria@vrlopes.com.br"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={inputClass}
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="member-password" className={labelClass}>
+                <label htmlFor="member-password" className={ADMIN_LABEL_CLASS}>
                   Senha inicial
                 </label>
                 <input
@@ -337,15 +350,17 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
                   required
                   minLength={8}
                   maxLength={128}
-                  placeholder="Mínimo 8 caracteres"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={inputClass}
+                  className={ADMIN_INPUT_CLASS}
                 />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Mínimo de 8 caracteres.
+                </p>
               </div>
 
               <div>
-                <label htmlFor="member-role" className={labelClass}>
+                <label htmlFor="member-role" className={ADMIN_LABEL_CLASS}>
                   Perfil
                 </label>
                 <select
@@ -354,10 +369,10 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
                   onChange={(e) =>
                     setRole(e.target.value === "owner" ? "owner" : "member")
                   }
-                  className={inputClass}
+                  className={ADMIN_SELECT_CLASS}
                 >
-                  <option value="member">Integrante (gerencia obras)</option>
-                  <option value="owner">Administrador (obras + equipe)</option>
+                  <option value="member">Integrante (obras e contatos)</option>
+                  <option value="owner">Administrador (acesso total)</option>
                 </select>
               </div>
             </div>
@@ -365,36 +380,33 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
             <button
               type="submit"
               disabled={creating}
-              className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-4 rounded-xl text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+              className={`${ADMIN_BUTTON_PRIMARY} w-full`}
             >
               {creating ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={15} className="animate-spin" />
                   <span>Cadastrando...</span>
                 </>
               ) : (
                 <>
-                  <UserPlus size={16} />
+                  <UserPlus size={15} aria-hidden="true" />
                   <span>Cadastrar integrante</span>
                 </>
               )}
             </button>
           </form>
-        )}
+        ) : null}
 
         <form
           onSubmit={handleChangeOwnPassword}
-          className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs space-y-4"
+          className="rounded-sm border border-border bg-card p-5 space-y-4"
         >
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <KeyRound size={18} className="text-primary" />
-            <h3 className="font-display font-bold text-slate-900">
-              Alterar minha senha
-            </h3>
-          </div>
+          <h2 className="border-b border-border pb-3 font-display text-base font-semibold text-foreground">
+            Alterar minha senha
+          </h2>
 
           <div>
-            <label htmlFor="own-current-pass" className={labelClass}>
+            <label htmlFor="own-current-pass" className={ADMIN_LABEL_CLASS}>
               Senha atual
             </label>
             <input
@@ -404,12 +416,12 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className={inputClass}
+              className={ADMIN_INPUT_CLASS}
             />
           </div>
 
           <div>
-            <label htmlFor="own-new-pass" className={labelClass}>
+            <label htmlFor="own-new-pass" className={ADMIN_LABEL_CLASS}>
               Nova senha
             </label>
             <input
@@ -419,32 +431,127 @@ export function AdminTeamPanel({ currentUser, initialMembers }: AdminTeamPanelPr
               minLength={8}
               maxLength={128}
               autoComplete="new-password"
-              placeholder="Mínimo 8 caracteres"
               value={newOwnPassword}
               onChange={(e) => setNewOwnPassword(e.target.value)}
-              className={inputClass}
+              className={ADMIN_INPUT_CLASS}
             />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Mínimo de 8 caracteres. As demais sessões abertas serão encerradas.
+            </p>
           </div>
 
           <button
             type="submit"
             disabled={changingOwnPassword}
-            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 px-4 rounded-xl text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors duration-150 ease-out hover:bg-secondary/90 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             {changingOwnPassword ? (
               <>
-                <Loader2 size={16} className="animate-spin" />
-                <span>Atualizando...</span>
+                <Loader2 size={15} className="animate-spin" />
+                <span>Salvando...</span>
               </>
             ) : (
               <>
-                <KeyRound size={16} />
-                <span>Salvar nova senha</span>
+                <KeyRound size={15} aria-hidden="true" />
+                <span>Atualizar senha</span>
               </>
             )}
           </button>
         </form>
       </div>
+
+      <Dialog
+        open={resetTarget !== null}
+        onOpenChange={(open) => {
+          if (!resetting && !open) {
+            setResetTarget(null);
+            setResetPasswordValue("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md rounded-sm border-border bg-card sm:rounded-sm">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg font-semibold text-foreground">
+              Redefinir senha
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              {resetTarget
+                ? `Defina uma nova senha para ${resetTarget.name} (${resetTarget.email}).`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleConfirmResetPassword} className="space-y-4">
+            <div>
+              <label htmlFor="reset-member-password" className={ADMIN_LABEL_CLASS}>
+                Nova senha
+              </label>
+              <div className="relative">
+                <input
+                  id="reset-member-password"
+                  type={showResetPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  autoFocus
+                  value={resetPasswordValue}
+                  onChange={(e) => setResetPasswordValue(e.target.value)}
+                  className={`${ADMIN_INPUT_CLASS} pr-10`}
+                />
+                <button
+                  type="button"
+                  aria-label={showResetPassword ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={() => setShowResetPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {showResetPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Mínimo de 8 caracteres. Sessões anteriores serão encerradas.
+              </p>
+            </div>
+
+            <DialogFooter>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setResetTarget(null)}
+                className={ADMIN_BUTTON_SECONDARY}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={resetting}
+                className={`${ADMIN_BUTTON_PRIMARY} min-w-[140px]`}
+              >
+                {resetting ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <span>Salvar senha</span>
+                )}
+              </button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <AdminConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Remover integrante?"
+        description={
+          deleteTarget
+            ? `A conta de ${deleteTarget.name} (${deleteTarget.email}) será removida e todas as suas sessões encerradas.`
+            : ""
+        }
+        confirmLabel="Remover conta"
+        busy={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

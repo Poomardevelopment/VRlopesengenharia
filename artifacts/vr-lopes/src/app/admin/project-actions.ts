@@ -1,15 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { Project } from "@/data/project";
+import { z } from "zod";
+import { PROJECT_STATUSES, type Project, type ProjectStatus } from "@/data/project";
 import {
   insertProject,
+  readProjectById,
   readProjects,
   removeProject,
   replaceProject,
+  updateProjectStatusRow,
 } from "@/lib/projects";
 import { projectInputSchema } from "@/lib/project-validation";
 import { checkSession, verifyAdminMutation } from "./actions";
+
+const statusSchema = z.enum(PROJECT_STATUSES);
 
 type ProjectListResult =
   | { success: true; data: Project[] }
@@ -120,6 +125,67 @@ export async function deleteProject(id: number): Promise<ProjectMutationResult> 
     await removeProject(id);
     revalidateProjectPages();
     return { success: true };
+  } catch (error) {
+    return { success: false, error: mutationError(error) };
+  }
+}
+
+export async function updateProjectStatus(
+  id: number,
+  status: ProjectStatus,
+): Promise<ProjectMutationResult> {
+  if (!(await verifyAdminMutation())) {
+    return { success: false, error: "Sessão expirada ou solicitação inválida." };
+  }
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return { success: false, error: "Identificador de projeto inválido." };
+  }
+
+  const parsedStatus = statusSchema.safeParse(status);
+  if (!parsedStatus.success) {
+    return { success: false, error: "Status inválido." };
+  }
+
+  try {
+    const project = await updateProjectStatusRow(id, parsedStatus.data);
+    revalidateProjectPages();
+    return { success: true, data: project };
+  } catch (error) {
+    return { success: false, error: mutationError(error) };
+  }
+}
+
+export async function duplicateProject(id: number): Promise<ProjectMutationResult> {
+  if (!(await verifyAdminMutation())) {
+    return { success: false, error: "Sessão expirada ou solicitação inválida." };
+  }
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return { success: false, error: "Identificador de projeto inválido." };
+  }
+
+  try {
+    const source = await readProjectById(id);
+    if (!source) {
+      return {
+        success: false,
+        error: "Projeto não encontrado. Atualize a lista e tente novamente.",
+      };
+    }
+
+    const suffix = Date.now().toString(36).slice(-4);
+    const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = source;
+    const copyTitle = `${source.title.slice(0, 150)} (Cópia)`;
+    const copySlug = `${source.slug.slice(0, 170)}-${suffix}`;
+
+    const created = await insertProject({
+      ...rest,
+      title: copyTitle,
+      slug: copySlug,
+    });
+    revalidateProjectPages();
+    return { success: true, data: created };
   } catch (error) {
     return { success: false, error: mutationError(error) };
   }

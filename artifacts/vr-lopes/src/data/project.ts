@@ -27,9 +27,11 @@ export interface Project {
   tour360Url: string;
   status: ProjectStatus;
   tagDestaque?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export type ProjectInput = Omit<Project, "id">;
+export type ProjectInput = Omit<Project, "id" | "createdAt" | "updatedAt">;
 
 export const EMPTY_PROJECT: ProjectInput = {
   title: "",
