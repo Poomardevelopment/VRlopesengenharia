@@ -35,7 +35,9 @@ function mutationError(error: unknown): string {
 }
 
 function revalidateProjectPages() {
+  revalidatePath("/");
   revalidatePath("/projetos");
+  revalidatePath("/projetos/[slug]", "page");
   revalidatePath("/admin");
 }
 

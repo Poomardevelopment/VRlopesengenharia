@@ -1,25 +1,31 @@
 import { redirect } from "next/navigation";
-import { checkSession } from "./actions";
+import { getCurrentAdmin } from "./actions";
 import { getAdminProjects } from "./project-actions";
+import { getAdminUsers } from "./user-actions";
 import { AdminDashboardClient } from "./dashboard-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  const isAuthenticated = await checkSession();
-  
-  if (!isAuthenticated) {
+  const currentUser = await getCurrentAdmin();
+
+  if (!currentUser) {
     redirect("/admin/login");
   }
 
-  const result = await getAdminProjects();
+  const [projectsResult, membersResult] = await Promise.all([
+    getAdminProjects(),
+    getAdminUsers(),
+  ]);
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <AdminDashboardClient
-        initialItems={result.data}
-        initialError={result.success ? undefined : result.error}
+        initialItems={projectsResult.data}
+        initialError={projectsResult.success ? undefined : projectsResult.error}
+        currentUser={currentUser}
+        initialMembers={membersResult.data}
       />
-    </main>
+    </div>
   );
 }

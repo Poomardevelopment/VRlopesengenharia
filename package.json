@@ -6,6 +6,7 @@
     "preinstall": "node -e \"if (!/pnpm/.test(process.env.npm_config_user_agent || '')) { console.error('Use pnpm instead'); process.exit(1); }\"",
     "dev": "pnpm --filter @workspace/vr-lopes dev",
     "build": "node scripts/build-vr-lopes.mjs",
+    "ci": "pnpm --filter @workspace/vr-lopes run typecheck && pnpm run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },

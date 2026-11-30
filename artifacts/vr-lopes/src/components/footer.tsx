@@ -22,6 +22,8 @@ export function Footer() {
               <img
                 src="/vr-lopes-logo.svg"
                 alt="VR Lopes LTDA Logo"
+                width={64}
+                height={64}
                 className="h-16 w-auto object-contain rounded-sm p-1.5 transition-transform duration-300 group-hover:scale-105 brightness-0 invert"
               />
             </Link>
@@ -30,7 +32,7 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-4 pt-2">
               <a
-                href="https://instagram.com/vrlopes.engenharia"
+                href="https://www.instagram.com/vrlopes.engenharia"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram @vrlopes.engenharia"
@@ -55,7 +57,6 @@ export function Footer() {
             <h4 className="text-white font-bold mb-4 font-display text-xs uppercase tracking-wider">Sobre</h4>
             <ul className="space-y-2.5 text-xs">
               <li><Link href="/sobre" className="text-white/60 hover:text-white transition-colors">Quem Somos</Link></li>
-              {/* <li><Link href="/equipe" className="text-white/60 hover:text-white transition-colors">Nossa Equipe</Link></li> */}
               <li><Link href="/carreiras" className="text-white/60 hover:text-white transition-colors">Trabalhe Conosco</Link></li>
             </ul>
           </div>
@@ -149,6 +150,8 @@ export function Footer() {
               <img
                 src="/Poomar-backgroundless.svg"
                 alt="Poomar"
+                width={120}
+                height={28}
                 className="h-7 w-auto object-contain brightness-0 invert"
               />
             </a>

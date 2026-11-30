@@ -63,7 +63,7 @@ export function TermosPage() {
                 1. Direitos sobre Projetos Residenciais e Engenharia
               </h3>
               <p>
-                Os projetos arquitetônicos exibidos em nosso portfólio digital são propriedade intelectual nossa e de nossos projetistas licenciados. A exibição pública não confere licença de uso para construção externa de terceiros. A replicação física das plantas e fachadas sem contrato comercial vigente configura violação de direitos autorais protegida pela Lei de Propriedade Intelectual.
+                Os projetos arquitetônicos exibidos em nosso catálogo digital são propriedade intelectual nossa e de nossos projetistas licenciados. A exibição pública não confere licença de uso para construção externa de terceiros. A replicação física das plantas e fachadas sem contrato comercial vigente configura violação de direitos autorais protegida pela Lei de Propriedade Intelectual.
               </p>
             </div>
 

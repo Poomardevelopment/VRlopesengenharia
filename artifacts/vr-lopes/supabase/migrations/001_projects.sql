@@ -14,7 +14,7 @@ create table if not exists public.projects (
   built_area double precision not null default 0 check (built_area >= 0),
   description text not null check (char_length(description) between 1 and 5000),
   features text[] not null default '{}',
-  images text[] not null check (cardinality(images) between 1 and 30),
+  images text[] not null check (cardinality(images) between 1 and 120),
   status text not null check (status in ('Pronto para Construir', 'Concluído', 'Em Obras')),
   featured_label text check (featured_label is null or char_length(featured_label) <= 80),
   created_at timestamptz not null default now(),

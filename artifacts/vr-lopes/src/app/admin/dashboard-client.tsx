@@ -10,6 +10,7 @@ import {
   Edit3,
   ExternalLink,
   FolderKanban,
+  Globe2,
   ImageIcon,
   LayoutGrid,
   List,
@@ -22,6 +23,8 @@ import {
   Search,
   Sparkles,
   Trash2,
+  Users,
+  Video,
   X,
   Layers,
 } from "lucide-react";
@@ -40,10 +43,15 @@ import {
   getAdminProjects,
   updateProject,
 } from "./project-actions";
+import type { AdminMember } from "./user-actions";
+import { AdminTeamPanel } from "./team-panel";
+import type { AdminSessionUser } from "@/lib/security";
 
 interface AdminDashboardClientProps {
   initialItems: Project[];
   initialError?: string;
+  currentUser: AdminSessionUser;
+  initialMembers: AdminMember[];
 }
 
 type UploadResult =
@@ -83,7 +91,10 @@ const helperClass = "mt-1.5 block text-xs text-slate-400";
 export function AdminDashboardClient({
   initialItems,
   initialError,
+  currentUser,
+  initialMembers,
 }: AdminDashboardClientProps) {
+  const [activeTab, setActiveTab] = useState<"projetos" | "equipe">("projetos");
   const [items, setItems] = useState<Project[]>(initialItems);
   const [draft, setDraft] = useState<ProjectInput>({ ...EMPTY_PROJECT });
   const [editing, setEditing] = useState<Project | null>(null);
@@ -197,15 +208,15 @@ export function AdminDashboardClient({
     const files = Array.from(selectedFiles);
     if (files.length === 0) return;
 
-    const remainingSlots = 30 - parsedImages.length;
+    const remainingSlots = 120 - parsedImages.length;
     if (remainingSlots <= 0) {
-      toast.error("Este projeto já atingiu o limite de 30 imagens.");
+      toast.error("Este projeto já atingiu o limite de 120 imagens.");
       return;
     }
 
     const filesToUpload = files.slice(0, remainingSlots);
     if (filesToUpload.length < files.length) {
-      toast.info("Apenas as primeiras imagens foram selecionadas (limite de 30).");
+      toast.info("Apenas as primeiras imagens foram selecionadas (limite de 120).");
     }
 
     setUploadingImages(true);
@@ -269,6 +280,8 @@ export function AdminDashboardClient({
       category: commaSeparated(categoriesText),
       features: lines(featuresText),
       images: lines(imagesText),
+      youtubeUrl: draft.youtubeUrl?.trim() || "",
+      tour360Url: draft.tour360Url?.trim() || "",
       tagDestaque: draft.tagDestaque?.trim() || "",
     };
 
@@ -366,13 +379,16 @@ export function AdminDashboardClient({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Live session status indicator */}
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-xs font-semibold text-emerald-700">
+            {/* Logged-in member indicator */}
+            <div
+              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-xs font-semibold text-emerald-700"
+              title={currentUser.email}
+            >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span>Sessão Conectada</span>
+              <span className="max-w-[160px] truncate">{currentUser.name}</span>
             </div>
 
             {/* View public site */}
@@ -400,7 +416,48 @@ export function AdminDashboardClient({
       </header>
 
       {/* ── Main Content Container ── */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {/* ── Navigation Tabs: Projetos / Equipe ── */}
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab("projetos")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+              activeTab === "projetos"
+                ? "bg-primary text-white shadow-xs"
+                : "text-slate-600 hover:bg-white hover:text-slate-900"
+            }`}
+          >
+            <FolderKanban size={16} />
+            <span>Projetos</span>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full ${
+                activeTab === "projetos"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-200/80 text-slate-600"
+              }`}
+            >
+              {items.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("equipe")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+              activeTab === "equipe"
+                ? "bg-primary text-white shadow-xs"
+                : "text-slate-600 hover:bg-white hover:text-slate-900"
+            }`}
+          >
+            <Users size={16} />
+            <span>Equipe &amp; Acesso</span>
+          </button>
+        </div>
+
+        {activeTab === "equipe" ? (
+          <AdminTeamPanel currentUser={currentUser} initialMembers={initialMembers} />
+        ) : (
+        <>
         {initialError && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -824,7 +881,9 @@ export function AdminDashboardClient({
             </div>
           </div>
         )}
-      </main>
+        </>
+        )}
+      </div>
 
       {/* ── Modal: Novo / Editar Projeto (White Enterprise Aesthetic) ── */}
       {formOpen && (
@@ -1047,11 +1106,11 @@ export function AdminDashboardClient({
                   </div>
 
                   <div>
-                    <label className={labelClass}>Pavimentos *</label>
+                    <label className={labelClass}>Pavimentos (0 se não se aplicar)</label>
                     <input
                       required
                       type="number"
-                      min={1}
+                      min={0}
                       step={1}
                       placeholder="2"
                       value={draft.pavimentos || ""}
@@ -1152,11 +1211,68 @@ export function AdminDashboardClient({
                 </div>
               </div>
 
-              {/* ── Grupo 4: Imagens ── */}
+              {/* ── Grupo 4: Vídeo e Tour 360 ── */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-900 font-bold text-sm">
+                  <Video size={16} className="text-primary" />
+                  <span>4. Vídeo e Tour 360</span>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className={labelClass} htmlFor="project-youtube-url">
+                      Vídeo do YouTube (opcional)
+                    </label>
+                    <input
+                      id="project-youtube-url"
+                      type="url"
+                      maxLength={2048}
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value={draft.youtubeUrl}
+                      onChange={(e) =>
+                        setDraft((current) => ({ ...current, youtubeUrl: e.target.value }))
+                      }
+                      className={inputClass}
+                    />
+                    <span className={helperClass}>
+                      Aceita links watch, youtu.be, Shorts ou embed. O vídeo aparece na página pública.
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className={labelClass} htmlFor="project-tour-url">
+                      Tour 360 (opcional)
+                    </label>
+                    <div className="relative">
+                      <Globe2
+                        size={16}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-3 text-slate-400"
+                      />
+                      <input
+                        id="project-tour-url"
+                        type="url"
+                        maxLength={2048}
+                        placeholder="https://..."
+                        value={draft.tour360Url}
+                        onChange={(e) =>
+                          setDraft((current) => ({ ...current, tour360Url: e.target.value }))
+                        }
+                        className={`${inputClass} pl-9`}
+                      />
+                    </div>
+                    <span className={helperClass}>
+                      Informe uma URL HTTPS. O botão abrirá o tour em uma nova aba.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Grupo 5: Imagens ── */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-900 font-bold text-sm">
                   <ImageIcon size={16} className="text-primary" />
-                  <span>4. Imagens</span>
+                  <span>5. Imagens</span>
                 </div>
 
                 <div>
@@ -1193,7 +1309,7 @@ export function AdminDashboardClient({
                         : "Clique para escolher ou arraste as imagens aqui"}
                     </span>
                     <span className="mt-1 text-xs text-slate-400">
-                      JPG, PNG ou WEBP · até 8 MB por arquivo · máximo de 30 imagens
+                      JPG, PNG ou WEBP · até 8 MB por arquivo · máximo de 120 imagens
                     </span>
                   </button>
                   <span className={helperClass}>

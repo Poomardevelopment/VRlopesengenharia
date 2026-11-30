@@ -8,73 +8,24 @@ import engPublicaImg from "@assets/generated_images/eng-publica.jpg";
 import engResidencialImg from "@assets/generated_images/eng-residencial.jpg";
 import engCondominiosImg from "@assets/generated_images/eng-condominios.jpg";
 import engIndustrialImg from "@assets/generated_images/eng-industrial.png";
+import { CORE_SERVICES } from "@/data/services";
 
-const areas = [
-  {
-    href: "/atuacao/residencial",
-    icon: Home,
-    tag: "Carro-Chefe Privado",
-    title: "Construção de Casas e Residências de Alto Padrão",
-    image: engResidencialImg.src,
-    desc: "Do projeto à entrega, com gerenciamento técnico, planejamento, acompanhamento e rigoroso controle de qualidade executiva.",
-    items: [
-      "Construção de Residências de Médio e Alto Padrão",
-      "Projetos Arquitetônicos e Complementares de Engenharia",
-      "Gerenciamento Completo de Obras (Modalidade Turnkey)",
-      "Reformas Residenciais Estruturais e Acabamento Fino",
-      "Instalações Elétricas, Hidrossanitárias e Automação",
-      "Impermeabilização Estrutural e Tratamento de Infiltrações",
-    ],
-  },
-  {
-    href: "/atuacao/condominios",
-    icon: Building,
-    tag: "Gestão Patrimonial & Condomínios",
-    title: "Reformas e Manutenção de Condomínios",
-    image: engCondominiosImg.src,
-    desc: "Soluções completas para áreas comuns, fachadas, coberturas, impermeabilização, infiltrações, instalações e manutenção preventiva e corretiva.",
-    items: [
-      "Recuperação e Revitalização de Fachadas (NR-35)",
-      "Impermeabilização e Tratamento de Infiltrações",
-      "Reformas e Adequações de Áreas Comuns",
-      "Manutenção Preventiva e Corretiva com ART",
-      "Diagnóstico de Patologias Construtivas e Laudos",
-      "Suporte Técnico e Relatórios para Assembleias",
-    ],
-  },
-  {
-    href: "/atuacao/publica",
-    icon: Building2,
-    tag: "Governamental & Forças Armadas",
-    title: "Obras Públicas e Institucionais",
-    image: engPublicaImg.src,
-    desc: "Sólida experiência em escolas, creches, quadras esportivas, unidades de saúde (UBS) e instalações das Forças Armadas.",
-    items: [
-      "Escolas, Creches e Centros de Educação",
-      "Unidades Básicas de Saúde (UBS) e Hospitais",
-      "Obras, Reformas e Manutenção em Unidades Militares",
-      "Quadras Esportivas e Complexos Comunitários",
-      "Reformas e Manutenção de Prédios Públicos",
-      "Pavimentação Asfáltica e Drenagem Urbana",
-    ],
-  },
-  {
-    href: "/atuacao/materiais",
-    icon: PackageSearch,
-    tag: "Serviços Complementares",
-    title: "Fornecimento de Materiais e Logística",
-    image: engIndustrialImg.src,
-    desc: "Fornecimento de materiais de construção e logística de transporte integrada para assegurar a agilidade dos serviços contratados.",
-    items: [
-      "Fornecimento de Materiais de Construção",
-      "Logística e Transporte Fluvial e Rodoviário",
-      "Areia Lavada, Seixo Rolado, Cimento e Agregados",
-      "Madeiras Certificadas com DOF",
-      "Blocos e Tijolos Cerâmicos Estruturais",
-      "Insumos para Obras Públicas e Privadas",
-    ],
-  },
-];
+const AREA_VISUALS = {
+  residencial: { icon: Home, image: engResidencialImg.src },
+  condominios: { icon: Building, image: engCondominiosImg.src },
+  publica: { icon: Building2, image: engPublicaImg.src },
+  materiais: { icon: PackageSearch, image: engIndustrialImg.src },
+} as const;
+
+const areas = CORE_SERVICES.map((service) => ({
+  href: service.path,
+  icon: AREA_VISUALS[service.id].icon,
+  tag: service.tag,
+  title: service.name,
+  image: AREA_VISUALS[service.id].image,
+  desc: service.description,
+  items: [...service.items],
+}));
 
 const matrizServicos = [
   {
@@ -126,7 +77,7 @@ export function AtuacaoPage() {
         <div className="container mx-auto max-w-7xl px-6">
           <div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Organização da atuação</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Residencial, condomínios e obras públicas e institucionais.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">A V.R. Lopes atende clientes dos setores público e privado com capacidade técnica, planejamento, controle de qualidade e acompanhamento próximo.</p></div>
           <div className="grid gap-6 md:grid-cols-3">
-            {areas.slice(0, 3).map((area) => <Link key={area.href} href={area.href} className="group overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"><div className="h-56 overflow-hidden"><img src={area.image} alt={area.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /></div><div className="p-6"><h3 className="text-2xl font-display font-bold text-secondary dark:text-foreground group-hover:text-primary">{area.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{area.desc}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Conheça esta frente <ArrowRight size={16} /></span></div></Link>)}
+            {areas.slice(0, 3).map((area) => <Link key={area.href} href={area.href} className="group overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"><div className="h-56 overflow-hidden"><img src={area.image} alt={area.title} width={900} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /></div><div className="p-6"><h3 className="text-2xl font-display font-bold text-secondary dark:text-foreground group-hover:text-primary">{area.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{area.desc}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Conheça esta frente <ArrowRight size={16} /></span></div></Link>)}
           </div>
         </div>
       </section>
@@ -238,7 +189,7 @@ export function AtuacaoPage() {
           <div className="text-center max-w-2xl mx-auto mb-16">
             <div className="flex items-center justify-center gap-3 mb-4">
               <div className="h-[2px] w-10 bg-primary" />
-              <span className="text-muted-foreground font-bold uppercase tracking-widest text-xs">Portfólio de Soluções</span>
+              <span className="text-muted-foreground font-bold uppercase tracking-widest text-xs">Soluções de engenharia</span>
               <div className="h-[2px] w-10 bg-primary" />
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-secondary mb-4">

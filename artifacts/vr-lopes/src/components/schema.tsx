@@ -1,10 +1,28 @@
 /**
  * Schema.org JSON-LD para VR Lopes Engenharia
- * Inclui: LocalBusiness, Organization e breadcrumbs
- * Adicione este componente em src/app/layout.tsx dentro de <body>
+ * Inclui: Organization, GeneralContractor (LocalBusiness), WebSite,
+ * BreadcrumbList, Service e FAQPage.
  */
 
-const siteUrl = 'https://www.vrlopes.com.br';
+import { COMPANY_INFO, CORE_SERVICES } from '@/data/services';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
+
+function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, '\\u003c'),
+      }}
+    />
+  );
+}
+
+const AREA_SERVED = [
+  { '@type': 'City', name: 'Manaus', containedInPlace: { '@type': 'State', name: 'Amazonas' } },
+  { '@type': 'State', name: 'Amazonas', containedInPlace: { '@type': 'Country', name: 'Brasil' } },
+  { '@type': 'Place', name: 'Região Norte do Brasil' },
+];
 
 export function OrganizationSchema() {
   const schema = {
@@ -12,57 +30,68 @@ export function OrganizationSchema() {
     '@graph': [
       {
         '@type': 'Organization',
-        '@id': `${siteUrl}/#organization`,
-        name: 'VR Lopes Engenharia',
-        url: siteUrl,
+        '@id': `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        legalName: COMPANY_INFO.legalName,
+        alternateName: [...COMPANY_INFO.alternateNames],
+        url: SITE_URL,
         logo: {
           '@type': 'ImageObject',
-          url: `${siteUrl}/vr-lopes-logo.svg`,
+          url: `${SITE_URL}/vr-lopes-logo.svg`,
           width: 200,
           height: 60,
         },
         description:
-          'Empresa de engenharia e construção civil especializada em obras públicas, residenciais, condominiais, corporativas e industriais no Amazonas e Região Norte.',
+          'Empresa de engenharia e construção civil especializada em obras públicas, residenciais de alto padrão, reformas em condomínios, obras corporativas e industriais no Amazonas e Região Norte.',
         address: {
           '@type': 'PostalAddress',
-          addressLocality: 'Manaus',
-          addressRegion: 'AM',
-          addressCountry: 'BR',
+          streetAddress: COMPANY_INFO.streetAddress,
+          addressLocality: COMPANY_INFO.city,
+          addressRegion: COMPANY_INFO.state,
+          postalCode: COMPANY_INFO.postalCode,
+          addressCountry: COMPANY_INFO.country,
         },
-        areaServed: {
-          '@type': 'GeoCircle',
-          geoMidpoint: {
-            '@type': 'GeoCoordinates',
-            latitude: -3.119,
-            longitude: -60.0212,
+        telephone: COMPANY_INFO.phoneE164,
+        email: COMPANY_INFO.email,
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: COMPANY_INFO.phoneE164,
+            email: COMPANY_INFO.email,
+            contactType: 'sales',
+            areaServed: 'BR',
+            availableLanguage: ['Portuguese'],
           },
-          geoRadius: '500000',
-        },
-        sameAs: [
-          // 'https://www.instagram.com/vrlopes.engenharia',
-          // 'https://www.linkedin.com/company/vrlopes',
         ],
+        sameAs: [COMPANY_INFO.instagramUrl],
       },
       {
-        '@type': 'LocalBusiness',
-        '@id': `${siteUrl}/#localbusiness`,
-        name: 'VR Lopes Engenharia',
-        url: siteUrl,
-        image: `${siteUrl}/og_image_vr_lopes_1788272062823.jpg`,
+        '@type': 'GeneralContractor',
+        '@id': `${SITE_URL}/#localbusiness`,
+        name: SITE_NAME,
+        legalName: COMPANY_INFO.legalName,
+        url: SITE_URL,
+        image: `${SITE_URL}/og_image_vr_lopes_1788272062823.jpg`,
+        logo: `${SITE_URL}/vr-lopes-logo.svg`,
         description:
-          'Construtora e empresa de engenharia em Manaus, AM. Obras públicas, residenciais, condominiais e industriais.',
+          'Construtora e empresa de engenharia civil em Manaus, AM. Execução de obras públicas, construção residencial de alto padrão, manutenção de condomínios e fornecimento de materiais no Amazonas.',
+        priceRange: '$$$',
         address: {
           '@type': 'PostalAddress',
-          addressLocality: 'Manaus',
-          addressRegion: 'Amazonas',
-          addressCountry: 'BR',
+          streetAddress: COMPANY_INFO.streetAddress,
+          addressLocality: COMPANY_INFO.city,
+          addressRegion: COMPANY_INFO.state,
+          postalCode: COMPANY_INFO.postalCode,
+          addressCountry: COMPANY_INFO.country,
         },
+        telephone: COMPANY_INFO.phoneE164,
+        email: COMPANY_INFO.email,
+        areaServed: AREA_SERVED,
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: -3.119,
-          longitude: -60.0212,
+          latitude: COMPANY_INFO.latitude,
+          longitude: COMPANY_INFO.longitude,
         },
-        priceRange: '$$',
         openingHoursSpecification: [
           {
             '@type': 'OpeningHoursSpecification',
@@ -71,27 +100,104 @@ export function OrganizationSchema() {
             closes: '18:00',
           },
         ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Serviços de Engenharia Civil',
+          itemListElement: CORE_SERVICES.map((service) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: service.name,
+              description: service.description,
+              serviceType: service.serviceType,
+              url: `${SITE_URL}${service.path}`,
+            },
+          })),
+        },
+        sameAs: [COMPANY_INFO.instagramUrl],
       },
       {
         '@type': 'WebSite',
-        '@id': `${siteUrl}/#website`,
-        url: siteUrl,
-        name: 'VR Lopes Engenharia',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
         inLanguage: 'pt-BR',
-        publisher: { '@id': `${siteUrl}/#organization` },
+        publisher: { '@id': `${SITE_URL}/#organization` },
         potentialAction: {
           '@type': 'SearchAction',
-          target: `${siteUrl}/projetos?q={search_term_string}`,
+          target: `${SITE_URL}/projetos?q={search_term_string}`,
           'query-input': 'required name=search_term_string',
         },
       },
     ],
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <JsonLd data={schema} />;
+}
+
+export function BreadcrumbSchema({
+  items,
+}: {
+  items: Array<{ name: string; path: string }>;
+}) {
+  const fullItems = [{ name: 'Início', path: '/' }, ...items];
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: fullItems.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.path === '/' ? SITE_URL : `${SITE_URL}${item.path}`,
+    })),
+  };
+
+  return <JsonLd data={schema} />;
+}
+
+export function ServiceSchema({
+  name,
+  description,
+  path,
+  serviceType,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  serviceType: string;
+}) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name,
+    serviceType,
+    description,
+    url: `${SITE_URL}${path}`,
+    provider: { '@id': `${SITE_URL}/#localbusiness` },
+    areaServed: AREA_SERVED,
+  };
+
+  return <JsonLd data={schema} />;
+}
+
+export function FaqSchema({
+  items,
+}: {
+  items: ReadonlyArray<{ question: string; answer: string }>;
+}) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+
+  return <JsonLd data={schema} />;
 }

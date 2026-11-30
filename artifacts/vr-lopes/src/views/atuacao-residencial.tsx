@@ -138,6 +138,10 @@ export function AtuacaoResidencialPage() {
                 <img 
                   src={engResidencialImg.src} 
                   alt="Residência de Alto Padrão VR Lopes" 
+                  width={900}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-[450px] object-cover filter grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/20 to-transparent" />
@@ -333,6 +337,42 @@ export function AtuacaoResidencialPage() {
               </div>
               <h3 className="font-display font-bold text-xl text-secondary dark:text-foreground mb-3 group-hover:text-primary transition-colors">
                 Condomínio Marina Rio Belo
+              </h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Construção e gerenciamento de residência unifamiliar de alto padrão, integrando áreas gourmet, piscina de borda infinita e automação residencial completa.
+              </p>
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-8 bg-white dark:bg-card border border-border/70 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 group hover:border-primary/40"
+            >
+              <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-3">
+                <MapPin size={16} />
+                <span>Manaus – AM</span>
+              </div>
+              <h3 className="font-display font-bold text-xl text-secondary dark:text-foreground mb-3 group-hover:text-primary transition-colors">
+                Condominio Residencial Estoril
+              </h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Construção e gerenciamento de residência unifamiliar de alto padrão, integrando áreas gourmet, piscina de borda infinita e automação residencial completa.
+              </p>
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-8 bg-white dark:bg-card border border-border/70 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 group hover:border-primary/40"
+            >
+              <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-3">
+                <MapPin size={16} />
+                <span>Manaus – AM</span>
+              </div>
+              <h3 className="font-display font-bold text-xl text-secondary dark:text-foreground mb-3 group-hover:text-primary transition-colors">
+                Vivenda das marinas
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Construção e gerenciamento de residência unifamiliar de alto padrão, integrando áreas gourmet, piscina de borda infinita e automação residencial completa.

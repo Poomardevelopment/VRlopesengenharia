@@ -7,65 +7,25 @@ import engResidencialImg from "@assets/generated_images/eng-residencial.jpg";
 import engCondominiosImg from "@assets/generated_images/eng-condominios.jpg";
 import engIndustrialImg from "@assets/generated_images/eng-industrial.png";
 import { Building2, Home, Building, PackageSearch, ArrowRight, CheckCircle2 } from "lucide-react";
+import { CORE_SERVICES } from "@/data/services";
 
-const areas = [
-  {
-    id: "residencial",
-    href: "/atuacao/residencial",
-    title: "Residências de Alto Padrão",
-    tag: "Carro-Chefe Privado",
-    icon: Home,
-    image: engResidencialImg.src,
-    description: "Do projeto à entrega, com gerenciamento técnico, planejamento, acompanhamento rigoroso e controle de qualidade executiva.",
-    items: [
-      "Construção de Casas e Residências de Alto Padrão",
-      "Projetos Arquitetônicos e Complementares de Engenharia",
-      "Gerenciamento Completo de Obras (Turnkey) e Reformas",
-    ],
-  },
-  {
-    id: "condominios",
-    href: "/atuacao/condominios",
-    title: "Reformas e Condomínios",
-    tag: "Gestão Predial & Fachadas",
-    icon: Building,
-    image: engCondominiosImg.src,
-    description: "Soluções completas para áreas comuns, fachadas, coberturas, impermeabilização, infiltrações, instalações e manutenção preventiva e corretiva.",
-    items: [
-      "Recuperação e Revitalização de Fachadas",
-      "Impermeabilização e Tratamento de Infiltrações",
-      "Manutenção Preventiva, Corretiva e Emissão de ART",
-    ],
-  },
-  {
-    id: "publica",
-    href: "/atuacao/publica",
-    title: "Obras Públicas e Institucionais",
-    tag: "Governo & Forças Armadas",
-    icon: Building2,
-    image: engPublicaImg.src,
-    description: "Experiência comprovada em escolas, creches, quadras esportivas, unidades básicas de saúde (UBS) e instalações das Forças Armadas.",
-    items: [
-      "Escolas, Creches e Unidades Básicas de Saúde (UBS)",
-      "Obras e Adequações em Unidades Militares",
-      "Quadras Esportivas, Infraestrutura e Edificações Públicas",
-    ],
-  },
-  {
-    id: "materiais",
-    href: "/atuacao/materiais",
-    title: "Materiais e Logística",
-    tag: "Serviços Complementares",
-    icon: PackageSearch,
-    image: engIndustrialImg.src,
-    description: "Fornecimento de materiais de construção e logística de transporte integrada para assegurar a agilidade dos serviços contratados.",
-    items: [
-      "Fornecimento de Materiais de Construção",
-      "Logística e Transporte Fluvial e Rodoviário",
-      "Insumos Certificados para Obras Públicas e Privadas",
-    ],
-  },
-];
+const AREA_VISUALS = {
+  residencial: { icon: Home, image: engResidencialImg.src },
+  condominios: { icon: Building, image: engCondominiosImg.src },
+  publica: { icon: Building2, image: engPublicaImg.src },
+  materiais: { icon: PackageSearch, image: engIndustrialImg.src },
+} as const;
+
+const areas = CORE_SERVICES.map((service) => ({
+  id: service.id,
+  href: service.path,
+  title: service.name,
+  tag: service.tag,
+  icon: AREA_VISUALS[service.id].icon,
+  image: AREA_VISUALS[service.id].image,
+  description: service.description,
+  items: service.items.slice(0, 3),
+}));
 
 export function AreasAtuacao() {
   return (
@@ -102,6 +62,10 @@ export function AreasAtuacao() {
                 <img
                   src={area.image}
                   alt={area.title}
+                  width={900}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 opacity-90 group-hover:opacity-100"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/30 to-transparent" />

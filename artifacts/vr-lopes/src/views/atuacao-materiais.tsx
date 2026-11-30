@@ -126,7 +126,7 @@ export function AtuacaoMateriaisPage() {
 
               <div className="space-y-4 text-muted-foreground text-base md:text-lg leading-relaxed mb-8 font-light">
                 <p className="text-foreground font-medium">
-                  O atraso de materiais é o maior inimigo do cronograma de uma obra. Estruturamos uma operação de suprimentos com capacidade logística própria para fornecer areia, seixo, cimento, madeiras certificadas e insumos civis para construtoras e contratos governamentais.
+                  O atraso de materiais é o maior inimigo do cronograma de uma obra. Estruturamos uma operação de suprimentos com capacidade logística para fornecer areia, seixo, cimento, madeiras certificadas e insumos civis para construtoras e contratos governamentais.
                 </p>
                 <p>
                   Atendemos empreendimentos de grande porte na capital Manaus e contratos em municípios de difícil acesso no interior do Amazonas, garantindo conformidade técnica de lote, pesagem eletrônica precisa e respeito rigoroso aos prazos de desembarque.
@@ -162,6 +162,10 @@ export function AtuacaoMateriaisPage() {
                 <img 
                   src={engIndustrialImg.src} 
                   alt="Fornecimento de Materiais e Logística VR Lopes" 
+                  width={900}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-[450px] object-cover filter grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/20 to-transparent" />

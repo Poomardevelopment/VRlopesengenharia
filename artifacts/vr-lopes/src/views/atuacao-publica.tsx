@@ -35,7 +35,7 @@ const beneficios = [
   {
     icon: Ship,
     title: "Domínio Logístico Fluvial no Interior",
-    desc: "Capacidade própria de mobilização de balsas, empurradores e maquinário pesado pelas calhas dos rios Solimões, Negro e Amazonas para locais isolados."
+    desc: "Capacidade de mobilização de balsas, empurradores e maquinário pesado pelas calhas dos rios do Amazonas para locais isolados."
   },
   {
     icon: HardHat,
@@ -104,7 +104,8 @@ export function AtuacaoPublicaPage() {
                   Atuamos na execução de obras públicas e institucionais nos âmbitos municipal, estadual e federal. Nossa estrutura técnica é preparada para atender as rígidas exigências técnicas e administrativas que os contratos governamentais demandam.
                 </p>
                 <p>
-                  Atuamos na construção e reforma de escolas, creches, unidades de saúde (UBS), arenas esportivas, pavimentação asfáltica e drenagem urbana, garantindo durabilidade máxima mesmo sob as condições climáticas e geográficas mais desafiadoras da Região Norte.
+                  Atuamos na construção e reforma de escolas, creches, unidades de saúde (UBS), arenas esportivas, pavimentação asfáltica, drenagem e limpeza urbana.
+	Além de SIINAP, SICRO e informativo SBC. Garantindo durabilidade máxima mesmo sob as condições climáticas e geográficas mais desafiadoras da Região Norte.
                 </p>
               </div>
 
@@ -137,6 +138,10 @@ export function AtuacaoPublicaPage() {
                 <img 
                   src={engPublicaImg.src} 
                   alt="Obras de Engenharia Pública VR Lopes" 
+                  width={900}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-[450px] object-cover filter grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/20 to-transparent" />
@@ -334,7 +339,7 @@ export function AtuacaoPublicaPage() {
                 Quadras Esportivas e Pavimentação Urbana
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Implantação de complexos poliesportivos e pavimentação asfáltica de vias urbanas com mobilização logística completa de balsas pela calha do Rio Solimões.
+                Implantação de complexos poliesportivos e pavimentação asfáltica de vias urbanas com mobilização logística completa de balsas pela calha do Rio Solimões. Galpão Classe II 12º BSUP e GAAE. BCOM. Adequação e ampliação do estande de tiros. ADEQUAÇÃO DO PAVILHÃO RANCHO. Entre outros.
               </p>
             </motion.div>
 
@@ -403,7 +408,7 @@ export function AtuacaoPublicaPage() {
                   Precisa de suporte técnico para obras públicas?
                 </h3>
                 <p className="text-white/70 text-sm sm:text-base max-w-lg leading-relaxed font-light">
-                  Nossos engenheiros estão disponíveis para reuniões técnicas, consultorias e orçamentação com base em tabelas SINAPI e EMOP.
+                  Nossos engenheiros estão disponíveis para reuniões técnicas, consultorias e orçamentação com base em tabelas SINAPI.
                 </p>
               </div>
 

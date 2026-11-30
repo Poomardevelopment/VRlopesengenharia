@@ -17,7 +17,8 @@ import {
   FileCheck2,
   HardHat,
   MapPin,
-  FlameKindling
+  FlameKindling,
+  Droplets
 } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import engCondominiosImg from "@assets/generated_images/eng-condominios.jpg";
@@ -69,7 +70,6 @@ const etapas = [
 ];
 
 export function AtuacaoCondominiosPage() {
-  if (false) return <div />;
   return (
     <>
       <PageHeader
@@ -138,6 +138,10 @@ export function AtuacaoCondominiosPage() {
                 <img 
                   src={engCondominiosImg.src} 
                   alt="Manutenção Condominial VR Lopes" 
+                  width={900}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-[450px] object-cover filter grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/20 to-transparent" />
@@ -244,6 +248,61 @@ export function AtuacaoCondominiosPage() {
                 </div>
               </motion.div>
             ))}
+          </div>
+
+          {/* ── Ensaios Não Destrutivos ── */}
+          <div className="mt-16 pt-16 border-t border-border/60">
+            <div className="max-w-3xl mb-10">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="h-[2px] w-10 bg-primary" />
+                <span className="text-primary font-bold uppercase tracking-widest text-xs">
+                  Ensaios Não Destrutivos
+                </span>
+              </div>
+              <h3 className="text-2xl md:text-3xl font-display font-bold text-secondary">
+                Avaliação estrutural e predial sem intervenções invasivas
+              </h3>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6 items-stretch">
+              <div className="p-8 bg-white dark:bg-card border border-border/70 rounded-2xl shadow-sm hover:border-primary/40 hover:shadow-lg transition-all flex flex-col gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+                    <Hammer size={22} />
+                  </div>
+                  <h4 className="font-display font-bold text-secondary dark:text-foreground text-lg leading-snug">
+                    Ensaio Não Destrutivo em Estruturas de Concreto – Esclerometria
+                  </h4>
+                </div>
+                <div className="space-y-3 text-muted-foreground text-sm leading-relaxed">
+                  <p>
+                    O ensaio de esclerometria é um método não destrutivo utilizado para avaliar a dureza superficial do concreto em elementos estruturais, como pilares, vigas, lajes e paredes de concreto armado.
+                  </p>
+                  <p>
+                    O equipamento utilizado é o esclerômetro de reflexão, também conhecido como martelo de Schmidt.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-8 bg-white dark:bg-card border border-border/70 rounded-2xl shadow-sm hover:border-primary/40 hover:shadow-lg transition-all flex flex-col gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+                    <Droplets size={22} />
+                  </div>
+                  <h4 className="font-display font-bold text-secondary dark:text-foreground text-lg leading-snug">
+                    Ensaios e testes de estanqueidade em edificações
+                  </h4>
+                </div>
+                <div className="space-y-3 text-muted-foreground text-sm leading-relaxed">
+                  <p>
+                    Na engenharia civil, os testes de estanqueidade são utilizados para identificar vazamentos em instalações de gás, água, esgoto, sistemas de impermeabilização e outras redes prediais.
+                  </p>
+                  <p>
+                    Esses ensaios podem ser não destrutivos, permitindo avaliar as instalações sem quebrar paredes, pisos ou revestimentos.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

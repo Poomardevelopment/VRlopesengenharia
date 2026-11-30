@@ -1,0 +1,4 @@
+{
+  "installCommand": "npm ci --production=false --include=dev",
+  "buildCommand": "npm run build"
+}

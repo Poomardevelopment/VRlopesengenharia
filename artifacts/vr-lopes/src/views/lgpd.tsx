@@ -50,9 +50,9 @@ export function LGPDPage() {
               <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                 <Info size={24} />
               </div>
-              <h3 className="font-display font-bold text-secondary dark:text-foreground text-lg">Segurança Digital</h3>
+              <h3 className="font-display font-bold text-secondary dark:text-foreground text-lg">Transparência no tratamento</h3>
               <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
-                Sistemas com criptografia de ponta a ponta e acesso restrito a colaboradores autorizados da nossa equipe.
+                Informamos quais dados são solicitados, por que são necessários e como você pode exercer seus direitos.
               </p>
             </div>
           </div>

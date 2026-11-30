@@ -12,7 +12,7 @@ export function Contato() {
     name: "",
     email: "",
     phone: "",
-    subject: "publica",
+    subject: "Engenharia Pública",
     message: ""
   });
 
@@ -120,7 +120,7 @@ export function Contato() {
                 </div>
                 <div>
                   <h4 className="font-display font-bold text-secondary dark:text-foreground text-base">Instagram</h4>
-                  <a href="https://instagram.com/vrlopes.engenharia" target="_blank" rel="noopener noreferrer" className="text-primary font-bold text-sm hover:underline block mt-0.5">
+                  <a href="https://www.instagram.com/vrlopes.engenharia" target="_blank" rel="noopener noreferrer" className="text-primary font-bold text-sm hover:underline block mt-0.5">
                     @vrlopes.engenharia
                   </a>
                 </div>

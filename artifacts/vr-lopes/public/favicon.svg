@@ -2,14 +2,14 @@
   <defs>
     <!-- Background subtle gradient -->
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#021644"/>
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
     </linearGradient>
 
     <!-- Brand Orange gradient -->
     <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FF6A1A"/>
-      <stop offset="100%" stop-color="#E84D0E"/>
+      <stop offset="0%" stop-color="#3E4093"/>
+      <stop offset="100%" stop-color="#3E4093"/>
     </linearGradient>
 
     <!-- Subtle drop shadow -->
@@ -22,7 +22,7 @@
   <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
   
   <!-- Subtle border to define the icon on dark browser tabs -->
-  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="4"/>
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="#3E4093" stroke-opacity="0.18" stroke-width="4"/>
 
   <!-- VR Lopes Monogram (Centered & Crisp) -->
   <g transform="translate(126.9, 76) scale(0.0324)" filter="url(#shadow)">

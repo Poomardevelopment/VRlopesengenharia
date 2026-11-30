@@ -1,36 +1,33 @@
-# Backend do painel administrativo
+# Backend do painel administrativo (Turso + Vercel Blob)
 
-O painel usa o próprio servidor Next.js e o Supabase. Não há um segundo backend
-Express para o CRUD: isso evita duplicar autenticação, CORS, deploy e configuração.
+O painel administrativo roda inteiramente nas Server Actions e rotas do próprio Next.js na Vercel, usando:
 
-## Configuração inicial
+- **Turso (libSQL / SQLite)** — plano grátis (5 GB, 500M leituras/mês) que **não pausa por inatividade**.
+- **Vercel Blob** — armazenamento público de imagens integrado à própria conta da Vercel.
+- **Autenticação própria por e-mail e senha** (`scrypt` + sessão `HttpOnly` assinada e revogável no banco) com gestão dos 2–3 integrantes direto dentro do `/admin`.
 
-1. Crie um projeto no Supabase e execute `supabase/migrations/001_projects.sql`
-   no SQL Editor. A migração cria a tabela e o bucket público de imagens; os
-   uploads continuam sendo autorizados somente pelo servidor.
-2. Copie `.env.example` para `.env.local` e preencha as quatro variáveis. Use a
-   chave secreta `sb_secret_...` em `SUPABASE_SECRET_KEY`.
-3. Use uma senha administrativa exclusiva, com pelo menos 12 caracteres.
-4. Gere `ADMIN_SESSION_SECRET` de forma aleatória, com 32 caracteres ou mais.
-5. Reinicie a aplicação e acesse `/admin/login`.
+## Configuração em 5 minutos (100% grátis)
 
-O catálogo do banco começa vazio. O conteúdo estático antigo continua aparecendo
-somente no desenvolvimento quando o Supabase ainda não foi configurado. Em produção,
-o banco é a única fonte de verdade.
+1. **Crie o banco no Turso** ([turso.tech](https://turso.tech)):
+   - Crie uma conta gratuita e um banco (ex.: `vr-lopes`).
+   - Copie a **Database URL** (`libsql://...`) para `TURSO_DATABASE_URL` e gere um **Auth Token** para `TURSO_AUTH_TOKEN`.
+   - Não precisa rodar SQL manualmente: na primeira requisição, `src/lib/db.ts` cria automaticamente todas as tabelas (`projects`, `contact_messages`, `admin_users`, `admin_sessions` e `security_rate_limits`). O schema completo de referência também fica em `turso/schema.sql`.
+2. **Ative o Vercel Blob** (na própria Vercel):
+   - No projeto da Vercel, vá em **Storage → Create Database → Blob**.
+   - A Vercel injeta automaticamente a variável `BLOB_READ_WRITE_TOKEN`.
+3. **Configure o acesso inicial** nas variáveis de ambiente da Vercel (ou em `.env.local` localmente):
+   - `ADMIN_NAME` (ex.: `VR Lopes Admin`)
+   - `ADMIN_EMAIL` (e-mail do administrador principal)
+   - `ADMIN_PASSWORD` (mínimo 8 caracteres; recomenda-se 12+)
+   - `ADMIN_SESSION_SECRET` (segredo aleatório com 32+ caracteres)
+4. **Primeiro acesso e cadastro dos integrantes**:
+   - Acesse `/admin/login` (ou clique em **Entrar** na navbar).
+   - Entre com `ADMIN_EMAIL` e `ADMIN_PASSWORD`. O servidor cria automaticamente o usuário `owner` no Turso na primeira entrada.
+   - Abra a aba **Equipe & Acesso** dentro do `/admin` para cadastrar os demais integrantes (2–3 pessoas), definir perfis (`Integrante` ou `Administrador`), redefinir senhas ou revogar acessos instantaneamente.
 
-## Decisões de segurança
+## Segurança implementada
 
-- A senha e a chave secreta do Supabase existem apenas no servidor.
-- O navegador recebe uma sessão aleatória, assinada e `HttpOnly`, válida por 12 horas.
-- Todas as operações de escrita revalidam sessão, origem da requisição e dados.
-- Cinco senhas incorretas bloqueiam novas tentativas por 15 minutos no processo atual.
-- O Supabase nega acesso direto às tabelas para as funções `anon` e `authenticated`.
-- As rotas administrativas usam `no-store`, `noindex` e não aparecem no sitemap.
-- O painel aceita somente upload de JPG, PNG ou WEBP (até 8 MB por arquivo); URLs
-  não são solicitadas na interface. O envio passa por `/api/admin/upload`, uma
-  rota HTTP autenticada separada das Server Actions, para tratar multipart de
-  forma estável.
-
-Se o site passar a usar múltiplas instâncias de servidor, a limitação de login deve
-ser movida para um mecanismo compartilhado (por exemplo, Cloudflare ou uma tabela
-de tentativas), porque o bloqueio atual é intencionalmente simples e local ao processo.
+- Senhas armazenadas com `scrypt` + salt aleatório individual (comparação em tempo constante e mitigação contra enumeração de e-mails).
+- Cookie de sessão `HttpOnly`, `SameSite=Strict`, `Secure` (em produção), válido por 8h com expiração por inatividade de 2h e revogação imediata no banco ao sair, desativar integrante ou trocar senha.
+- Rate limit persistente no Turso por IP (5 tentativas / 15 min) e por e-mail (8 tentativas / 15 min), além de limite no formulário de contato e no upload de imagens.
+- Upload de imagens em `/api/admin/upload` com validação de MIME (JPG/PNG/WEBP), assinatura binária, tamanho máximo (8 MB) e dimensões/pixels, além de limpeza automática de arquivos órfãos no Vercel Blob ao editar ou excluir projetos.

@@ -6,23 +6,23 @@ import { PageHeader } from "@/components/page-header";
 import { ArrowRight, Building2, Shield, Landmark, CheckCircle2 } from "lucide-react";
 
 const clientes = [
-  { name: "Hospital Militar de Área de Manaus (HMAM)", tipo: "Militar / Federal", sigla: "HMAM" },
-  { name: "Comissão Regional de Obras da 12ª Região (CRO/12)", tipo: "Militar / Federal", sigla: "CRO/12" },
-  { name: "12º Batalhão de Suprimentos", tipo: "Militar / Federal", sigla: "12º Btl Sup" },
-  { name: "Comando de Apoio da Aeronáutica", tipo: "Militar / Federal", sigla: "COMGAP" },
-  { name: "Batalhão de Comunicações de Selva (BCom Sel)", tipo: "Militar / Federal", sigla: "BCom Sel" },
-  { name: "Grupo de Artilharia Antiaérea de Autodefesa (GAAAE)", tipo: "Militar / Federal", sigla: "GAAAE" },
-  { name: "Prefeitura Municipal de Amaturá – AM", tipo: "Municipal", sigla: "PMA" },
-  { name: "Esgotec Saneamento", tipo: "Privado", sigla: "ESG" },
-  { name: "Paiva Construções", tipo: "Privado", sigla: "PAIVA" },
-  { name: "Condomínio Residencial Paradise River", tipo: "Privado", sigla: "PARADISE" },
-  { name: "Condomínio Marina Rio Belo", tipo: "Privado", sigla: "MARINA" },
+  { name: "Hospital Militar de Área de Manaus (HMAM)", tipo: "Militar / Federal", sigla: "HMAM", logoSrc: "/client-logos/hmam.png" },
+  { name: "Comissão Regional de Obras da 12ª Região (CRO/12)", tipo: "Militar / Federal", sigla: "CRO/12", logoSrc: "/client-logos/cro12.png" },
+  { name: "12º Batalhão de Suprimentos", tipo: "Militar / Federal", sigla: "12º B SUP", logoSrc: "/client-logos/12-batalhao-suprimentos.png" },
+  { name: "Comando de Apoio da Aeronáutica", tipo: "Militar / Federal", sigla: "COMGAP", logoSrc: "/client-logos/comando-aeronautica.png" },
+  { name: "Batalhão de Comunicações de Selva (BCom Sel)", tipo: "Militar / Federal", sigla: "BCOM SEL", logoSrc: "/client-logos/bcom-sel.png" },
+  { name: "Grupo de Artilharia Antiaérea de Autodefesa (GAAAE)", tipo: "Militar / Federal", sigla: "GAAAE", logoSrc: "/client-logos/gaaae.png" },
+  { name: "Prefeitura Municipal de Amaturá – AM", tipo: "Municipal", sigla: "PMA", logoSrc: "/client-logos/prefeitura-amatura.png" },
+  { name: "Esgotec Saneamento", tipo: "Privado", sigla: "ESGOTEC", logoSrc: "/client-logos/esgotec.png" },
+  { name: "Paiva Construções", tipo: "Privado", sigla: "PAIVA", logoSrc: "/client-logos/paiva-construcoes.png" },
+  { name: "Condomínio Residencial Paradise River", tipo: "Privado", sigla: "PARADISE", logoSrc: "/client-logos/paradise-river.png" },
+  { name: "Condomínio Marina Rio Belo", tipo: "Privado", sigla: "MARINA", logoSrc: "/client-logos/marina-rio-belo.png" },
 ];
 
-const tipoConfig: Record<string, { badge: string; icon: typeof Building2 }> = {
-  "Militar / Federal": { badge: "bg-secondary text-white border-white/20", icon: Shield },
-  "Municipal": { badge: "bg-primary/15 text-primary border-primary/30", icon: Landmark },
-  "Privado": { badge: "bg-muted text-foreground border-border", icon: Building2 },
+const tipoConfig: Record<string, { badge: string }> = {
+  "Militar / Federal": { badge: "bg-secondary text-white border-white/20" },
+  "Municipal": { badge: "bg-primary/15 text-primary border-primary/30" },
+  "Privado": { badge: "bg-muted text-foreground border-border" },
 };
 
 export function ClientesPage() {
@@ -65,9 +65,9 @@ export function ClientesPage() {
           {/* Segmentos em 3 Colunas */}
           <div className="grid sm:grid-cols-3 gap-6 mb-20">
             {[
-              { icon: Shield, title: "Setor Militar e Federal", count: "6+", desc: "Atendimento a bases militares, hospitais de área e comandos com os mais altos padrões de conformidade e sigilo." },
-              { icon: Landmark, title: "Setor Público Municipal", count: "Diversas", desc: "Obras e serviços para prefeituras municipais, contribuindo para o desenvolvimento e infraestrutura urbana no Amazonas." },
-              { icon: Building2, title: "Setor Privado e Condomínios", count: "4+", desc: "Incorporadoras, condomínios residenciais e empresas que confiam em nosso trabalho para obras civis de alto padrão." },
+              { icon: Shield, title: "Setor Militar e Federal", desc: "Atendimento a bases militares, hospitais de área e comandos conforme o escopo de cada contrato." },
+              { icon: Landmark, title: "Setor Público Municipal", desc: "Obras e serviços para prefeituras municipais, conforme as necessidades de cada contratação." },
+              { icon: Building2, title: "Setor Privado e Condomínios", desc: "Incorporadoras, condomínios residenciais e empresas com demandas de obras e manutenção." },
             ].map((seg, i) => (
               <motion.div 
                 key={i} 
@@ -81,9 +81,6 @@ export function ClientesPage() {
                   <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-colors shadow-2xs">
                     <seg.icon size={26} />
                   </div>
-                  <p className="text-3xl sm:text-4xl font-display font-bold text-secondary dark:text-foreground mb-1 group-hover:text-primary transition-colors">
-                    {seg.count}
-                  </p>
                   <h3 className="font-display font-bold text-foreground mb-3 text-lg">{seg.title}</h3>
                   <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">{seg.desc}</p>
                 </div>
@@ -100,10 +97,9 @@ export function ClientesPage() {
               </h3>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {clientes.map((cliente, i) => {
                 const cfg = tipoConfig[cliente.tipo] || tipoConfig["Privado"];
-                const Icon = cfg.icon;
                 return (
                   <motion.div
                     key={i}
@@ -113,12 +109,31 @@ export function ClientesPage() {
                     transition={{ delay: i * 0.05 }}
                     className="bg-white dark:bg-card border border-border/70 rounded-2xl p-6 shadow-2xs hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex items-start gap-4 group"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
-                      <Icon size={20} />
+                    <div
+                      className="relative flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-muted/30 px-3 text-center text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground"
+                      role="img"
+                      aria-label={`Logo de ${cliente.name}`}
+                    >
+                      <span className="text-primary">{cliente.sigla}</span>
+                      {cliente.logoSrc && (
+                        <img
+                          src={cliente.logoSrc}
+                          alt=""
+                          aria-hidden="true"
+                          width={160}
+                          height={100}
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 h-full w-full bg-white object-contain p-2"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
+                      )}
                     </div>
 
                     <div className="flex-1">
-                      <p className="font-display font-bold text-secondary dark:text-foreground text-base leading-snug group-hover:text-primary transition-colors mb-1.5">
+                      <p className="mb-2 font-display text-base font-bold leading-snug text-secondary transition-colors group-hover:text-primary dark:text-foreground">
                         {cliente.name}
                       </p>
                       <span className={`inline-block text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${cfg.badge}`}>

@@ -1,5 +1,5 @@
-import { EquipePage } from '@/views/equipe';
+import { permanentRedirect } from 'next/navigation';
 
 export default function Page() {
-  return <EquipePage />;
+  permanentRedirect('/sobre');
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, MessageCircle } from "lucide-react";
+import { Menu, X, ChevronDown, MessageCircle, LogIn } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -13,7 +13,6 @@ const NAV_ITEMS = [
     label: "Sobre",
     children: [
       { href: "/sobre", label: "Quem Somos" },
-      // { href: "/equipe", label: "Nossa Equipe" },
       { href: "/compliance", label: "Governança e Compliance" },
       { href: "/carreiras", label: "Trabalhe Conosco" },
       { href: "/faq", label: "Perguntas Frequentes (FAQ)" },
@@ -38,11 +37,7 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
-  const isHome = location === "/";
-
-  if (location?.startsWith("/admin")) {
-    return null;
-  }
+  const isAdmin = location?.startsWith("/admin") ?? false;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 60);
@@ -55,6 +50,10 @@ export function Navbar() {
     setOpenDropdown(null);
   }, [location]);
 
+  if (isAdmin) {
+    return null;
+  }
+
   // Classes de cores dinâmicas baseadas no estado de rolagem (scrolled)
   const textClass = "text-navbar-foreground";
   const underlineColorClass = "bg-navbar-hover";
@@ -63,6 +62,7 @@ export function Navbar() {
 
   return (
     <nav
+      aria-label="Navegação principal"
       className={cn(
         "fixed top-0 inset-x-0 z-50 transition-all duration-300",
         mobileMenuOpen
@@ -73,15 +73,20 @@ export function Navbar() {
       )}
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group py-1">
+        <Link href="/" aria-label="VR Lopes Engenharia — início" className="flex items-center gap-3 group py-1">
           <img
             src="/vr-lopes-logo.svg"
-            alt=""
+            alt="VR Lopes Engenharia"
+            width={40}
+            height={40}
             className="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <img
             src="/ve-lopes-nome.svg"
-            alt="VE Lopes"
+            alt=""
+            aria-hidden="true"
+            width={150}
+            height={36}
             className="h-6 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
@@ -103,7 +108,11 @@ export function Navbar() {
                 onMouseLeave={() => setOpenDropdown(null)}
               >
                 <button
+                  type="button"
                   onClick={() => setOpenDropdown((v) => (v === item.label ? null : item.label))}
+                  aria-expanded={isOpen}
+                  aria-haspopup="menu"
+                  aria-controls={`nav-menu-${item.href.slice(1)}`}
                   className={cn(
                     "flex items-center gap-1 px-3 py-2 rounded-sm text-sm font-medium transition-colors relative group cursor-pointer",
                     textClass,
@@ -120,12 +129,14 @@ export function Navbar() {
                 </button>
                 {isOpen && (
                   <div
+                    id={`nav-menu-${item.href.slice(1)}`}
+                    role="menu"
                     className="absolute top-full left-0 pt-2 min-w-[230px]"
                   >
                     <div className="bg-navbar-background border border-border rounded-sm shadow-2xl py-2">
                       {item.href === "/atuacao" && (
                         <>
-                          <Link href="/atuacao" className="block px-4 py-2.5 text-sm text-navbar-foreground/70 hover:text-navbar-hover hover:bg-muted/50 transition-colors font-medium cursor-pointer">
+                          <Link href="/atuacao" role="menuitem" className="block px-4 py-2.5 text-sm text-navbar-foreground/70 hover:text-navbar-hover hover:bg-muted/50 transition-colors font-medium cursor-pointer">
                             Visão Geral
                           </Link>
                           <div className="h-px bg-border my-1" />
@@ -133,6 +144,8 @@ export function Navbar() {
                       )}
                       {item.children!.map((child) => (
                         <Link key={child.href} href={child.href}
+                          role="menuitem"
+                          aria-current={location === child.href ? "page" : undefined}
                           className={cn("block px-4 py-2.5 text-sm transition-colors hover:bg-muted/50 cursor-pointer",
                             location === child.href ? "text-navbar-hover font-semibold" : "text-navbar-foreground/70 hover:text-navbar-hover"
                           )}
@@ -146,6 +159,7 @@ export function Navbar() {
               </div>
             ) : (
               <Link key={item.href} href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "px-3 py-2 rounded-sm text-sm font-medium transition-colors relative group cursor-pointer",
                   textClass,
@@ -161,11 +175,18 @@ export function Navbar() {
               </Link>
             );
           })}
+          <Link
+            href="/admin/login"
+            className="ml-2 px-3.5 py-2 rounded-full text-sm font-medium text-navbar-foreground/80 hover:text-primary hover:bg-muted/60 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <LogIn size={15} />
+            <span>Entrar</span>
+          </Link>
           <a
             href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20equipe%20da%20VR%20Lopes%20Engenharia."
             target="_blank"
             rel="noopener noreferrer"
-            className={cn("ml-3 px-5 py-2.5 rounded-full font-semibold text-sm border transition-all cursor-pointer inline-flex items-center gap-2 shadow-xs hover:border-primary hover:text-primary", buttonBorderClass)}
+            className={cn("ml-2 px-5 py-2.5 rounded-full font-semibold text-sm border transition-all cursor-pointer inline-flex items-center gap-2 shadow-xs hover:border-primary hover:text-primary", buttonBorderClass)}
           >
             <MessageCircle size={15} />
             <span>Fale Conosco</span>
@@ -173,17 +194,25 @@ export function Navbar() {
         </div>
 
         {/* Mobile Toggle */}
-        <button className={cn("lg:hidden p-2 cursor-pointer transition-colors", mobileToggleColor)} onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Menu">
+        <button
+          type="button"
+          className={cn("lg:hidden p-2 cursor-pointer transition-colors", mobileToggleColor)}
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
+        >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-navbar-background border-b border-border shadow-xl py-4 flex flex-col">
+        <div id="mobile-navigation" className="lg:hidden absolute top-full left-0 w-full bg-navbar-background border-b border-border shadow-xl py-4 flex flex-col" aria-label="Menu mobile">
           {NAV_ITEMS.map((item) => (
             <div key={item.href}>
               <Link href={item.href}
+                aria-current={location === item.href ? "page" : undefined}
                 className={cn("block px-6 py-3 font-medium transition-colors hover:bg-muted/50 text-navbar-foreground/75 hover:text-navbar-hover cursor-pointer",
                   location === item.href || (item.href !== "/" && location.startsWith(item.href)) ? "text-navbar-hover font-semibold" : ""
                 )}
@@ -205,7 +234,14 @@ export function Navbar() {
               )}
             </div>
           ))}
-          <div className="px-6 pt-4">
+          <div className="px-6 pt-4 flex flex-col gap-2.5">
+            <Link
+              href="/admin/login"
+              className="flex items-center justify-center gap-2 text-center border border-border text-navbar-foreground px-6 py-3 rounded-full font-medium hover:border-primary hover:text-primary transition-colors cursor-pointer"
+            >
+              <LogIn size={16} />
+              <span>Entrar (Área do Integrante)</span>
+            </Link>
             <a
               href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20equipe%20da%20VR%20Lopes%20Engenharia."
               target="_blank"

@@ -170,7 +170,7 @@ export function SobrePage() {
       <section className="bg-background py-20">
         <div className="container mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
           <div><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Como a empresa começou</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Experiência técnica transformada em soluções completas.</h2><div className="mt-6 space-y-5 text-lg leading-relaxed text-muted-foreground"><p>A V.R. Lopes nasceu a partir da experiência de profissionais da área de engenharia e construção civil, com o propósito de oferecer soluções completas para obras, reformas, manutenção e serviços de engenharia.</p><p>Ao longo de sua trajetória, ampliou sua atuação, passando a atender clientes dos setores público e privado, sempre buscando unir capacidade técnica, planejamento, qualidade executiva e compromisso com os resultados.</p><p>A gestão dos serviços é orientada pelo planejamento, controle de qualidade, acompanhamento técnico e compromisso com prazos e resultados, proporcionando ao cliente maior segurança desde a contratação até a conclusão e pós-entrega.</p></div></div>
-          <div className="overflow-hidden rounded-3xl shadow-xl"><img src={heroImg.src} alt="Equipe e execução de engenharia da V.R. Lopes" className="h-[420px] w-full object-cover" /></div>
+          <div className="overflow-hidden rounded-3xl shadow-xl"><img src={heroImg.src} alt="Equipe e execução de engenharia da V.R. Lopes" width={900} height={600} loading="lazy" decoding="async" className="h-[420px] w-full object-cover" /></div>
         </div>
       </section>
       <section className="bg-muted/40 py-20">
@@ -256,7 +256,11 @@ export function SobrePage() {
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-border/60 bg-secondary [clip-path:polygon(36px_0,100%_0,100%_100%,0_100%,0_36px)]">
                 <img
                   src={heroImg.src}
-                  alt="VR Lopes Engenharia e Obras"
+                  alt="VR Lopes Projetos e Construções"
+                  width={900}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-[450px] lg:h-[520px] object-cover opacity-90 hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/20 to-transparent" />
@@ -268,7 +272,7 @@ export function SobrePage() {
                       <Building2 size={22} />
                     </div>
                     <div>
-                      <p className="font-display font-bold text-secondary dark:text-foreground text-sm">VR Lopes Engenharia</p>
+                      <p className="font-display font-bold text-secondary dark:text-foreground text-sm">VR Lopes Projetos e Construções</p>
                       <p className="text-xs text-muted-foreground">Soluções completas para construir e reformar</p>
                     </div>
                   </div>

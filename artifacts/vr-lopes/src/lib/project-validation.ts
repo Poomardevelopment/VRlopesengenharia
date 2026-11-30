@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { PROJECT_STATUSES } from "@/data/project";
+import { getYouTubeVideoId, isSafeHttpsUrl } from "@/lib/project-media";
 
 const shortText = (label: string, max: number) =>
   z
@@ -33,6 +34,18 @@ const imageReferenceSchema = z
     }
   }, "Use uma URL http(s) ou um caminho local iniciado por /.");
 
+const youtubeUrlSchema = z
+  .string()
+  .trim()
+  .max(2048, "A URL do YouTube é muito longa.")
+  .refine((value) => !value || Boolean(getYouTubeVideoId(value)), "Informe um link válido de vídeo do YouTube.");
+
+const tour360UrlSchema = z
+  .string()
+  .trim()
+  .max(2048, "A URL do tour 360 é muito longa.")
+  .refine((value) => !value || isSafeHttpsUrl(value), "O tour 360 deve usar uma URL HTTPS válida.");
+
 export const projectInputSchema = z.object({
   title: shortText("Título", 160),
   slug: z
@@ -55,7 +68,7 @@ export const projectInputSchema = z.object({
   pavimentos: z.coerce
     .number({ invalid_type_error: "Pavimentos deve ser um número." })
     .int("Pavimentos deve ser um número inteiro.")
-    .min(1, "O projeto deve ter ao menos um pavimento.")
+    .min(0, "Pavimentos não pode ser negativo.")
     .max(1000, "Pavimentos está acima do limite permitido."),
   area: z.coerce.number().min(0).max(100000000),
   description: shortText("Descrição", 5000),
@@ -65,7 +78,9 @@ export const projectInputSchema = z.object({
   images: z
     .array(imageReferenceSchema)
     .min(1, "Informe ao menos uma imagem.")
-    .max(30, "Use no máximo 30 imagens."),
+    .max(120, "Use no máximo 120 imagens."),
+  youtubeUrl: youtubeUrlSchema.optional().default(""),
+  tour360Url: tour360UrlSchema.optional().default(""),
   status: z.enum(PROJECT_STATUSES),
   tagDestaque: z.string().trim().max(80).optional().default(""),
 });

@@ -5,6 +5,10 @@ import {
   ProjectImageError,
   storeProjectImage,
 } from "@/lib/project-images";
+import {
+  consumeSecurityRateLimit,
+  requestFingerprint,
+} from "@/lib/security";
 
 export const runtime = "nodejs";
 const MAX_MULTIPART_REQUEST_BYTES = MAX_IMAGE_BYTES + 1024 * 1024;
@@ -15,6 +19,8 @@ function validationMessage(code: ProjectImageError["code"]): string {
       return "Cada imagem deve ter no máximo 8 MB.";
     case "INVALID_SIGNATURE":
       return "O arquivo não parece ser uma imagem válida.";
+    case "INVALID_DIMENSIONS":
+      return "A imagem excede o limite de dimensões ou pixels permitido.";
     case "INVALID_IMAGE":
       return "Use uma imagem JPG, PNG ou WEBP.";
     default:
@@ -27,6 +33,32 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { success: false, error: "Sessão expirada ou solicitação inválida." },
       { status: 403 },
+    );
+  }
+
+  const rateLimit = await consumeSecurityRateLimit(
+    "admin-upload",
+    await requestFingerprint(),
+    30,
+    15 * 60,
+  );
+
+  if (!rateLimit.configured) {
+    return NextResponse.json(
+      { success: false, error: "O upload está temporariamente indisponível." },
+      { status: 503 },
+    );
+  }
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { success: false, error: "Limite de uploads atingido. Tente novamente mais tarde." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.max(1, rateLimit.retryAfterSeconds)),
+        },
+      },
     );
   }
 
@@ -56,7 +88,8 @@ export async function POST(request: NextRequest) {
       if (
         error.code === "INVALID_IMAGE" ||
         error.code === "IMAGE_TOO_LARGE" ||
-        error.code === "INVALID_SIGNATURE"
+        error.code === "INVALID_SIGNATURE" ||
+        error.code === "INVALID_DIMENSIONS"
       ) {
         return NextResponse.json(
           { success: false, error: validationMessage(error.code) },
@@ -64,9 +97,9 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      if (error.code === "DATABASE_NOT_CONFIGURED") {
+      if (error.code === "STORAGE_NOT_CONFIGURED") {
         return NextResponse.json(
-          { success: false, error: "Banco de dados ainda não foi configurado." },
+          { success: false, error: "Armazenamento de imagens (Vercel Blob) ainda não foi configurado." },
           { status: 503 },
         );
       }

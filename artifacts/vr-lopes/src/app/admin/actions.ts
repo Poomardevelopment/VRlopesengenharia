@@ -6,32 +6,47 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
+import { hashPassword, verifyDummyPassword, verifyPassword } from "@/lib/auth-password";
+import { getReadyDb } from "@/lib/db";
+import {
+  ADMIN_COOKIE_NAME,
+  ADMIN_SESSION_LIFETIME_SECONDS,
+  type AdminSessionUser,
+  clearSecurityRateLimit,
+  consumeSecurityRateLimit,
+  getActiveAdminSession,
+  getAdminSessionToken,
+  isSameOriginRequest,
+  requestFingerprint,
+  revokeAdminSession,
+  storeAdminSession,
+} from "@/lib/security";
 
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
-const SESSION_COOKIE_NAME = IS_PRODUCTION
-  ? "__Host-vrlopes-admin"
-  : "vrlopes-admin";
-const SESSION_LIFETIME_SECONDS = 60 * 60 * 12;
-const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_WINDOW_SECONDS = 15 * 60;
+const MAX_LOGIN_ATTEMPTS_PER_IP = 5;
+const MAX_LOGIN_ATTEMPTS_PER_EMAIL = 8;
 
-type LoginBucket = {
-  attempts: number;
-  firstAttemptAt: number;
-  blockedUntil: number;
-};
-
-const loginBuckets = new Map<string, LoginBucket>();
-
-function getAuthConfig() {
-  const password = process.env.ADMIN_PASSWORD?.trim();
+function getSessionSecret(): string | null {
   const sessionSecret = process.env.ADMIN_SESSION_SECRET?.trim();
-
-  if (!password || password.length < 12) return null;
   if (!sessionSecret || sessionSecret.length < 32) return null;
+  return sessionSecret;
+}
 
-  return { password, sessionSecret };
+function getBootstrapConfig(): {
+  name: string;
+  email: string;
+  password: string;
+} | null {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD?.trim();
+  const name = process.env.ADMIN_NAME?.trim() || "Administrador";
+
+  if (!email || !/^\S+@\S+\.\S+$/.test(email)) return null;
+  if (!password || password.length < 8) return null;
+
+  return { name, email, password };
 }
 
 function constantTimeEquals(left: string, right: string): boolean {
@@ -44,16 +59,20 @@ function signSession(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-function createSessionToken(secret: string): string {
-  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS;
+function createSessionToken(secret: string): { token: string; expiresAt: number } {
+  const expiresAt =
+    Math.floor(Date.now() / 1000) + ADMIN_SESSION_LIFETIME_SECONDS;
   const nonce = randomBytes(24).toString("base64url");
-  const payload = `v1.${expiresAt}.${nonce}`;
-  return `${payload}.${signSession(payload, secret)}`;
+  const payload = `v2.${expiresAt}.${nonce}`;
+  return {
+    token: `${payload}.${signSession(payload, secret)}`,
+    expiresAt,
+  };
 }
 
 function verifySessionToken(token: string, secret: string): boolean {
   const parts = token.split(".");
-  if (parts.length !== 4 || parts[0] !== "v1") return false;
+  if (parts.length !== 4 || parts[0] !== "v2") return false;
 
   const [version, rawExpiry, nonce, providedSignature] = parts;
   const expiresAt = Number(rawExpiry);
@@ -66,114 +85,173 @@ function verifySessionToken(token: string, secret: string): boolean {
   return constantTimeEquals(providedSignature, expectedSignature);
 }
 
-async function requestFingerprint(): Promise<string> {
-  const requestHeaders = await headers();
-  const forwardedFor = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = forwardedFor || requestHeaders.get("x-real-ip") || "unknown";
-  return createHash("sha256").update(ip).digest("hex");
+async function ensureBootstrapAdmin(): Promise<boolean> {
+  const db = await getReadyDb();
+  if (!db) return false;
+
+  const countResult = await db.execute(`SELECT COUNT(*) AS total FROM admin_users`);
+  const total = Number(countResult.rows[0]?.total ?? 0);
+  if (total > 0) return true;
+
+  const bootstrap = getBootstrapConfig();
+  if (!bootstrap) return false;
+
+  const nowIso = new Date().toISOString();
+  await db.execute({
+    sql: `INSERT OR IGNORE INTO admin_users
+          (name, email, password_hash, role, active, created_at, updated_at)
+          VALUES (?, ?, ?, 'owner', 1, ?, ?)`,
+    args: [
+      bootstrap.name,
+      bootstrap.email,
+      hashPassword(bootstrap.password),
+      nowIso,
+      nowIso,
+    ],
+  });
+
+  return true;
 }
 
-function currentBucket(key: string): LoginBucket | null {
-  const now = Date.now();
-  const bucket = loginBuckets.get(key);
-
-  if (!bucket) return null;
-  if (bucket.blockedUntil > now) return bucket;
-  if (now - bucket.firstAttemptAt >= LOGIN_WINDOW_MS) {
-    loginBuckets.delete(key);
-    return null;
-  }
-
-  return bucket;
-}
-
-function registerFailure(key: string): void {
-  const now = Date.now();
-  const existing = currentBucket(key);
-  const next: LoginBucket = existing
-    ? { ...existing, attempts: existing.attempts + 1 }
-    : { attempts: 1, firstAttemptAt: now, blockedUntil: 0 };
-
-  if (next.attempts >= MAX_LOGIN_ATTEMPTS) {
-    next.blockedUntil = now + LOGIN_WINDOW_MS;
-  }
-
-  loginBuckets.set(key, next);
-
-  if (loginBuckets.size > 1000) {
-    for (const [bucketKey, entry] of loginBuckets) {
-      if (entry.blockedUntil <= now && now - entry.firstAttemptAt >= LOGIN_WINDOW_MS) {
-        loginBuckets.delete(bucketKey);
-      }
-    }
-  }
-}
-
-async function isSameOriginRequest(): Promise<boolean> {
-  const requestHeaders = await headers();
-  const fetchSite = requestHeaders.get("sec-fetch-site");
-  if (fetchSite && fetchSite !== "same-origin") return false;
-
-  const origin = requestHeaders.get("origin");
-  const host =
-    requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim() ||
-    requestHeaders.get("host");
-
-  if (!origin || !host) return !IS_PRODUCTION;
-
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
-}
-
-export async function login(password: string) {
+export async function login(email: string, password: string) {
   if (!(await isSameOriginRequest())) {
     return { success: false, error: "Solicitação inválida." };
   }
 
-  if (typeof password !== "string" || password.length > 256) {
-    return { success: false, error: "Credencial inválida." };
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    email.length > 254 ||
+    password.length > 256
+  ) {
+    return { success: false, error: "Credenciais inválidas." };
   }
 
-  const config = getAuthConfig();
-  if (!config) {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail || !/^\S+@\S+\.\S+$/.test(normalizedEmail) || !password) {
+    return { success: false, error: "Informe um e-mail e uma senha válidos." };
+  }
+
+  const sessionSecret = getSessionSecret();
+  if (!sessionSecret) {
     return {
       success: false,
-      error: "Acesso administrativo ainda não foi configurado.",
+      error: "Acesso administrativo ainda não foi configurado (ADMIN_SESSION_SECRET).",
+    };
+  }
+
+  let db;
+  try {
+    db = await getReadyDb();
+  } catch (error) {
+    console.error("Erro ao conectar ao Turso no login:", error);
+    return {
+      success: false,
+      error: "O banco de dados está temporariamente indisponível.",
+    };
+  }
+
+  if (!db) {
+    return {
+      success: false,
+      error: "Banco de dados (Turso) ainda não foi configurado.",
+    };
+  }
+
+  const hasUsers = await ensureBootstrapAdmin();
+  if (!hasUsers) {
+    return {
+      success: false,
+      error: "Nenhum administrador configurado. Defina ADMIN_EMAIL e ADMIN_PASSWORD no servidor.",
     };
   }
 
   const fingerprint = await requestFingerprint();
-  const bucket = currentBucket(fingerprint);
-  if (bucket?.blockedUntil && bucket.blockedUntil > Date.now()) {
+  const [ipRateLimit, emailRateLimit] = await Promise.all([
+    consumeSecurityRateLimit(
+      "admin-login-ip",
+      fingerprint,
+      MAX_LOGIN_ATTEMPTS_PER_IP,
+      LOGIN_WINDOW_SECONDS,
+    ),
+    consumeSecurityRateLimit(
+      "admin-login-email",
+      normalizedEmail,
+      MAX_LOGIN_ATTEMPTS_PER_EMAIL,
+      LOGIN_WINDOW_SECONDS,
+    ),
+  ]);
+
+  if (!ipRateLimit.configured || !emailRateLimit.configured) {
     return {
       success: false,
-      error: "Muitas tentativas. Aguarde 15 minutos e tente novamente.",
+      error: "O acesso administrativo está temporariamente indisponível.",
     };
   }
 
-  if (!constantTimeEquals(password, config.password)) {
-    registerFailure(fingerprint);
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    return { success: false, error: "Senha incorreta." };
+  if (!ipRateLimit.allowed || !emailRateLimit.allowed) {
+    const retrySeconds = Math.max(
+      ipRateLimit.retryAfterSeconds,
+      emailRateLimit.retryAfterSeconds,
+    );
+    return {
+      success: false,
+      error: `Muitas tentativas. Aguarde ${Math.max(
+        1,
+        Math.ceil(retrySeconds / 60),
+      )} minutos e tente novamente.`,
+    };
   }
 
-  loginBuckets.delete(fingerprint);
+  const result = await db.execute({
+    sql: `SELECT id, name, email, password_hash, role, active
+          FROM admin_users
+          WHERE email = ? COLLATE NOCASE
+          LIMIT 1`,
+    args: [normalizedEmail],
+  });
+
+  const userRow = result.rows[0];
+  let valid = false;
+  if (userRow && Number(userRow.active) === 1 && typeof userRow.password_hash === "string") {
+    valid = verifyPassword(password, userRow.password_hash);
+  } else {
+    verifyDummyPassword(password);
+  }
+
+  if (!valid || !userRow) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return { success: false, error: "E-mail ou senha incorretos." };
+  }
+
+  const userId = Number(userRow.id);
+  await Promise.all([
+    clearSecurityRateLimit("admin-login-ip", fingerprint),
+    clearSecurityRateLimit("admin-login-email", normalizedEmail),
+  ]);
+
+  const session = createSessionToken(sessionSecret);
+  if (!(await storeAdminSession(session.token, userId, session.expiresAt))) {
+    return {
+      success: false,
+      error: "O acesso administrativo está temporariamente indisponível.",
+    };
+  }
+
+  await db.execute({
+    sql: `UPDATE admin_users SET last_login_at = ? WHERE id = ?`,
+    args: [new Date().toISOString(), userId],
+  });
+
   const cookieStore = await cookies();
-  cookieStore.set(
-    SESSION_COOKIE_NAME,
-    createSessionToken(config.sessionSecret),
-    {
-      httpOnly: true,
-      secure: IS_PRODUCTION,
-      sameSite: "strict",
-      maxAge: SESSION_LIFETIME_SECONDS,
-      path: "/",
-      priority: "high",
-    },
-  );
+  cookieStore.set(ADMIN_COOKIE_NAME, session.token, {
+    httpOnly: true,
+    secure: IS_PRODUCTION,
+    sameSite: "strict",
+    maxAge: ADMIN_SESSION_LIFETIME_SECONDS,
+    path: "/",
+    priority: "high",
+  });
 
   return { success: true };
 }
@@ -183,22 +261,36 @@ export async function logout() {
     return { success: false };
   }
 
+  const token = await getAdminSessionToken();
+  if (token) await revokeAdminSession(token);
+
   const cookieStore = await cookies();
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete(ADMIN_COOKIE_NAME);
   return { success: true };
 }
 
+export async function getCurrentAdmin(): Promise<AdminSessionUser | null> {
+  const sessionSecret = getSessionSecret();
+  if (!sessionSecret) return null;
+
+  const token = await getAdminSessionToken();
+  if (!token) return null;
+
+  if (!verifySessionToken(token, sessionSecret)) return null;
+  return getActiveAdminSession(token);
+}
+
 export async function checkSession(): Promise<boolean> {
-  const config = getAuthConfig();
-  if (!config) return false;
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (!token) return false;
-
-  return verifySessionToken(token, config.sessionSecret);
+  return (await getCurrentAdmin()) !== null;
 }
 
 export async function verifyAdminMutation(): Promise<boolean> {
   return (await isSameOriginRequest()) && (await checkSession());
+}
+
+export async function requireAdminOwner(): Promise<AdminSessionUser | null> {
+  if (!(await isSameOriginRequest())) return null;
+  const user = await getCurrentAdmin();
+  if (!user || user.role !== "owner") return null;
+  return user;
 }

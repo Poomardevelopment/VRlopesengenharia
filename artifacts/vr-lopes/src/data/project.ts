@@ -23,6 +23,8 @@ export interface Project {
   description: string;
   features: string[];
   images: string[];
+  youtubeUrl: string;
+  tour360Url: string;
   status: ProjectStatus;
   tagDestaque?: string;
 }
@@ -45,6 +47,8 @@ export const EMPTY_PROJECT: ProjectInput = {
   description: "",
   features: [],
   images: [],
+  youtubeUrl: "",
+  tour360Url: "",
   status: "Concluído",
   tagDestaque: "",
 };

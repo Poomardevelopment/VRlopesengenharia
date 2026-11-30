@@ -163,7 +163,7 @@ export function ContatoPage() {
                   <div>
                     <h4 className="font-display font-bold text-secondary dark:text-foreground text-base">Instagram Oficial</h4>
                     <a
-                      href="https://instagram.com/vrlopes.engenharia"
+                      href="https://www.instagram.com/vrlopes.engenharia"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary font-bold text-sm hover:underline block mt-0.5"

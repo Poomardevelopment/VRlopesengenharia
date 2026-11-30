@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { 
@@ -19,282 +19,22 @@ import {
   Search, 
   Expand,
   CheckCircle2,
-  Sparkles,
   ArrowRight,
   Compass,
   MapPin,
-  Car,
-  Building2,
-  Home,
-  ShieldCheck
 } from "lucide-react";
-import engResidencialImg from "@assets/generated_images/eng-residencial.jpg";
-import engCondominiosImg from "@assets/generated_images/eng-condominios.jpg";
-import engPublicaImg from "@assets/generated_images/eng-publica.jpg";
-import engIndustrialImg from "@assets/generated_images/eng-industrial.png";
-import heroImg from "@assets/generated_images/hero.jpg";
 import type { Project } from "@/data/project";
-
-export const PROJECTS_DATA: Project[] = [
-  {
-    id: 1,
-    title: "Residência Nobre – Ponta Negra",
-    slug: "residencia-nobre-ponta-negra",
-    category: ["Mais Vendidos", "Residencial de Luxo"],
-    style: "Contemporâneo Tropical",
-    location: "Ponta Negra, Manaus - AM",
-    terrainWidth: 15,
-    terrainArea: 450,
-    quartos: 4,
-    suites: 4,
-    garagem: 3,
-    pavimentos: 2,
-    area: 320,
-    tagDestaque: "Mais Vendido",
-    description: "Residência de altíssimo padrão com acabamentos nobres, piscina de borda infinita e área gourmet integrada. Projeto moderno com pé-direito duplo, grandes panos de vidro e eficiência bioclimática adaptada ao clima amazônico.",
-    features: [
-      "Piscina com borda infinita e prainha molhada",
-      "Espaço gourmet integrado com churrasqueira",
-      "Garagem coberta para 3 veículos",
-      "Suíte master com closet walk-in e cuba dupla",
-      "Esquadrias pretas em alumínio linha Gold",
-      "Preparação completa para automação e energia solar",
-      "Paisagismo tropical com irrigação automatizada"
-    ],
-    images: [engResidencialImg.src, engCondominiosImg.src, heroImg.src],
-    status: "Concluído"
-  },
-  {
-    id: 2,
-    title: "Mansão Contemporânea – Tarumã",
-    slug: "mansao-contemporanea-taruma",
-    category: ["Mais Vendidos", "Alto Padrão", "Residencial de Luxo"],
-    style: "Arquitetura Monumental",
-    location: "Tarumã, Manaus - AM",
-    terrainWidth: 20,
-    terrainArea: 900,
-    quartos: 5,
-    suites: 5,
-    garagem: 4,
-    pavimentos: 3,
-    area: 680,
-    tagDestaque: "Exclusivo",
-    description: "Mansão exclusiva distribuída em 3 pavimentos com vista panorâmica para a natureza. Conta com elevador privativo, adega climatizada, cinema privativo e área de lazer com sauna integrada à piscina.",
-    features: [
-      "Piscina com raia de 15 metros e sauna integrada",
-      "Elevador social panorâmico para 3 andares",
-      "Home Cinema privativo com acústica tratada",
-      "Adega climatizada para 300 rótulos",
-      "Rooftop gourmet com vista panorâmica",
-      "5 suítes plenas com sacadas privativas",
-      "Garagem subterrânea para 4 carros"
-    ],
-    images: [heroImg.src, engResidencialImg.src, engCondominiosImg.src],
-    status: "Em Obras"
-  },
-  {
-    id: 3,
-    title: "Casa Térrea Minimalista – Adrianópolis",
-    slug: "casa-terrea-minimalista-adrianopolis",
-    category: ["Casas Contemporâneas", "Residencial de Luxo"],
-    style: "Minimalista em Concreto & Vidro",
-    location: "Adrianópolis, Manaus - AM",
-    terrainWidth: 12,
-    terrainArea: 300,
-    quartos: 3,
-    suites: 3,
-    garagem: 2,
-    pavimentos: 1,
-    area: 185,
-    tagDestaque: "Casa Térrea",
-    description: "Conforto absoluto em pavimento único. Ampla integração entre sala de estar, jantar e varanda gourmet. Pé-direito duplo na área social com fachada imponente em concreto aparente e brises de madeira.",
-    features: [
-      "Pé-direito de 4,5m na sala de estar",
-      "3 suítes aconchegantes com vista para o jardim",
-      "Varanda gourmet com bancada em granito escovado",
-      "Garagem coberta para 2 veículos",
-      "Planta 100% acessível sem desníveis",
-      "Iluminação linear em LED embutida",
-      "Banheiros com claraboia e ventilação zenital"
-    ],
-    images: [engCondominiosImg.src, heroImg.src],
-    status: "Concluído"
-  },
-  {
-    id: 4,
-    title: "Sobrado Família – Aleixo",
-    slug: "sobrado-familia-aleixo",
-    category: ["Mais Vendidos", "Sobrados Urbanos"],
-    style: "Contemporâneo Urbano",
-    location: "Aleixo, Manaus - AM",
-    terrainWidth: 10,
-    terrainArea: 250,
-    quartos: 3,
-    suites: 2,
-    garagem: 2,
-    pavimentos: 2,
-    area: 210,
-    tagDestaque: "Mais Procurado",
-    description: "Sobrado funcional com excelente aproveitamento de lote urbano. Térreo com conceito aberto integrando cozinha americana e quintal com churrasqueira. Pavimento superior reservado para as suítes da família.",
-    features: [
-      "Conceito aberto integrado com a varanda",
-      "2 suítes com sacada + 1 dormitório reversível",
-      "Cozinha americana com ilha central",
-      "Quintal privativo com espaço para ofurô",
-      "Garagem coberta para 2 carros",
-      "Lavanderia e despensa reservadas",
-      "Porcelanato polido 90x90 na área social"
-    ],
-    images: [engResidencialImg.src, engCondominiosImg.src],
-    status: "Pronto para Construir"
-  },
-  {
-    id: 5,
-    title: "Vila Privativa com Lazer – Planalto",
-    slug: "vila-privativa-com-lazer-planalto",
-    category: ["Alto Padrão", "Residencial de Luxo"],
-    style: "Resort Residencial",
-    location: "Planalto, Manaus - AM",
-    terrainWidth: 18,
-    terrainArea: 720,
-    quartos: 4,
-    suites: 4,
-    garagem: 4,
-    pavimentos: 2,
-    area: 480,
-    tagDestaque: "Alto Padrão",
-    description: "Residência com atmosfera de refúgio particular em lote generoso de 720m². Blocos interligados por passarela de vidro, criando zonas independentes para convivência, descanso e lazer ao ar livre.",
-    features: [
-      "Piscina em alvenaria com deck de madeira nobre",
-      "Espaço gourmet independente da casa principal",
-      "4 suítes com closet e vista para a piscina",
-      "Jardim zen com espelho d'água",
-      "Garagem para 4 carros (2 cobertos)",
-      "Sistema de captação e reaproveitamento de água pluvial",
-      "Quarto de serviço completo e depósito de ferramentas"
-    ],
-    images: [engResidencialImg.src, heroImg.src, engPublicaImg.src],
-    status: "Concluído"
-  },
-  {
-    id: 6,
-    title: "Duplex Executivo – Chapada",
-    slug: "duplex-executivo-chapada",
-    category: ["Casas Contemporâneas", "Sobrados Urbanos"],
-    style: "Executivo Moderno",
-    location: "Chapada, Manaus - AM",
-    terrainWidth: 12,
-    terrainArea: 360,
-    quartos: 4,
-    suites: 3,
-    garagem: 3,
-    pavimentos: 2,
-    area: 290,
-    tagDestaque: "Executivo",
-    description: "Duplex planejado para profissionais que buscam elegância e praticidade. Conta com home office no térreo com entrada independente, terraço privativo no pavimento superior e acabamentos em pedra natural.",
-    features: [
-      "Home office no térreo com acesso para visitantes",
-      "Terraço privativo no 2º pavimento",
-      "Cozinha gourmet com copa integrada",
-      "Piscina compacta com hidromassagem",
-      "Garagem para 3 veículos",
-      "Fachada com painéis ripados em alumínio amadeirado",
-      "Infraestrutura para ar-condicionado VRF em todos os cômodos"
-    ],
-    images: [heroImg.src, engPublicaImg.src],
-    status: "Pronto para Construir"
-  },
-  {
-    id: 7,
-    title: "Residência Clássica – Dom Pedro",
-    slug: "residencia-classica-dom-pedro",
-    category: ["Alto Padrão", "Residencial de Luxo"],
-    style: "Neoclássico Contemporâneo",
-    location: "Dom Pedro, Manaus - AM",
-    terrainWidth: 14,
-    terrainArea: 420,
-    quartos: 4,
-    suites: 4,
-    garagem: 3,
-    pavimentos: 2,
-    area: 340,
-    tagDestaque: "Clássico",
-    description: "Linhas neoclássicas atemporais com molduras refinadas, pórtico de entrada imponente e pé-direito duplo. Combina a elegância clássica com as mais modernas soluções de engenharia estrutural.",
-    features: [
-      "Pórtico de entrada imponente com colunas duplas",
-      "Piscina com cascata e iluminação subaquática",
-      "4 amplas suítes com sacadas",
-      "Sala de estar com lareira ecológica e pé-direito de 6m",
-      "Acabamentos em mármore importado nos banheiros",
-      "Garagem para 3 carros cobertos",
-      "Cozinha ampla com despensa e área de louçaria"
-    ],
-    images: [engPublicaImg.src, engResidencialImg.src],
-    status: "Em Obras"
-  },
-  {
-    id: 8,
-    title: "Complexo Esportivo & Pavimentação – Amaturá",
-    slug: "complexo-esportivo-amatura",
-    category: ["Infraestrutura & Governamental"],
-    style: "Engenharia Pública",
-    location: "Amaturá - AM",
-    terrainWidth: 50,
-    terrainArea: 2500,
-    quartos: 0,
-    suites: 0,
-    garagem: 20,
-    pavimentos: 1,
-    area: 2500,
-    tagDestaque: "Obra Pública",
-    description: "Implantação de complexo poliesportivo com quadra coberta em estrutura metálica, vestiários completos, iluminação em LED e pavimentação asfáltica urbana em CBUQ com mobilização fluvial por balsas.",
-    features: [
-      "Quadra poliesportiva coberta com piso de alta resistência",
-      "Vestiários masculino e feminino com acessibilidade NBR 9050",
-      "Pavimentação asfáltica e drenagem de águas pluviais",
-      "Arquibancada em concreto armado para 500 pessoas",
-      "Logística fluvial de maquinários e agregados por balsas",
-      "Controle tecnológico laboratorial de concreto e solo"
-    ],
-    images: [engPublicaImg.src, heroImg.src],
-    status: "Concluído"
-  },
-  {
-    id: 9,
-    title: "Edificação e Manutenção Estrutural – HMAM",
-    slug: "edificacao-hospital-militar-manaus",
-    category: ["Infraestrutura & Governamental"],
-    style: "Engenharia Hospitalar & Militar",
-    location: "Manaus - AM",
-    terrainWidth: 40,
-    terrainArea: 1800,
-    quartos: 0,
-    suites: 0,
-    garagem: 15,
-    pavimentos: 2,
-    area: 1800,
-    tagDestaque: "Militar / Federal",
-    description: "Contratos contínuos de manutenção predial preventiva e corretiva, reforço estrutural, instalações elétricas estabilizadas e impermeabilização no Hospital Militar de Área de Manaus (Exército Brasileiro).",
-    features: [
-      "Reforço estrutural em concreto armado e perfis metálicos",
-      "Impermeabilização de lajes com manta asfáltica e poliuretano",
-      "Instalações elétricas especiais e SPDA certificado",
-      "Adequação às normas da ANVISA e vigilância sanitária",
-      "Atestados de capacidade técnica averbados no CREA-AM",
-      "Equipe certificada em NR-10, NR-18 e NR-35"
-    ],
-    images: [engPublicaImg.src, engIndustrialImg.src],
-    status: "Concluído"
-  }
-];
+import { optimizeProjectImage } from "@/lib/image-url";
 
 const TERRAIN_OPTIONS = ["Qualquer", "até 10m", "10m – 14m", "14m – 18m", "mais de 18m"];
 const BEDROOM_OPTIONS = ["Qualquer", "2 quartos", "3 quartos", "4 quartos", "5+ quartos"];
 const FLOOR_OPTIONS = ["Qualquer", "Térrea (1 pav.)", "Sobrado (2 pav.)", "3+ pavimentos"];
 const STATUS_OPTIONS = ["Qualquer", "Concluído", "Em Obras", "Pronto para Construir"];
+const MAX_VISIBLE_PAGES = 10;
 
 function matchesTerrain(p: Project, opt: string) {
   if (opt === "Qualquer") return true;
+  if (p.terrainWidth <= 0) return false;
   if (opt === "até 10m") return p.terrainWidth <= 10;
   if (opt === "10m – 14m") return p.terrainWidth > 10 && p.terrainWidth <= 14;
   if (opt === "14m – 18m") return p.terrainWidth > 14 && p.terrainWidth <= 18;
@@ -322,32 +62,115 @@ function matchesStatus(p: Project, opt: string) {
 }
 
 /* ─── Lightbox Modal ─── */
-function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
+function Lightbox({ project, index, onChange, onClose }: {
+  project: Project;
+  index: number;
+  onChange: (index: number) => void;
+  onClose: () => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [direction, setDirection] = useState(1);
+  const reducedMotion = useReducedMotion();
+  const total = project.images.length;
+  const goTo = (target: number) => {
+    if (target < 0 || target >= total || target === index) return;
+    setDirection(target > index ? 1 : -1);
+    closeRef.current?.focus({ preventScroll: true });
+    onChange(target);
+  };
+  useEffect(() => {
+    const preloads = [index - 1, index + 1].filter((i) => i >= 0 && i < total).map((i) => {
+      const image = new Image();
+      image.src = project.images[i];
+      image.decode().catch(() => {});
+      return image;
+    });
+    return () => { preloads.forEach((image) => { image.src = ""; }); };
+  }, [index, project.images, total]);
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => previousFocus?.focus();
+  }, []);
+
   return (
     <AnimatePresence>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 cursor-zoom-out p-4"
+        className="fixed inset-0 z-[200] flex flex-col bg-black/95 text-white p-4 sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Imagem ampliada"
         onClick={onClose}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onClose();
+          }
+          if (total > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+            event.preventDefault();
+            event.stopPropagation();
+            goTo(index + (event.key === "ArrowLeft" ? -1 : 1));
+          }
+          if (event.key === "Tab") {
+            const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first?.focus();
+            }
+          }
+        }}
       >
-        <motion.img
-          src={src}
-          alt={alt}
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.9, opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          className="max-w-[95vw] max-h-[92vh] object-contain rounded-2xl shadow-2xl cursor-default"
-          onClick={(e) => e.stopPropagation()}
-        />
-        <button
-          onClick={onClose}
-          className="absolute top-6 right-6 bg-white/10 text-white p-3 rounded-full hover:bg-primary transition-colors cursor-pointer"
+        <header className="flex shrink-0 items-start justify-between gap-4 pb-4" onClick={(e) => e.stopPropagation()}>
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-bold sm:text-2xl">{project.title}</h2>
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/75 sm:text-sm">
+              {project.location && <span>{project.location}</span>}
+              {project.area > 0 && <span>{project.area} m²</span>}
+              <span>{project.status}</span>
+            </div>
+          </div>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Fechar imagem ampliada" className="shrink-0 cursor-pointer rounded-full bg-white/10 p-3 hover:bg-primary focus-visible:outline-2 focus-visible:outline-white">
+            <X size={24} />
+          </button>
+        </header>
+        <div className="relative min-h-0 flex-1 overflow-hidden" onClick={(event) => event.stopPropagation()}>
+        <AnimatePresence initial={false} custom={direction}>
+        <motion.div
+          key={index}
+          custom={direction}
+          variants={{ enter: (dir: number) => ({ x: reducedMotion ? 0 : `${dir * 100}%` }), center: { x: 0 }, exit: (dir: number) => ({ x: reducedMotion ? 0 : `${dir * -100}%` }) }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+          drag={total > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.15}
+          dragMomentum={false}
+          onDragEnd={(_event, info) => {
+            if (info.offset.x < -50 || info.velocity.x < -500) goTo(index + 1);
+            else if (info.offset.x > 50 || info.velocity.x > 500) goTo(index - 1);
+          }}
+          className="absolute inset-0 flex items-center justify-center cursor-grab active:cursor-grabbing"
+          style={{ touchAction: "pan-y", willChange: "transform" }}
         >
-          <X size={24} />
-        </button>
+          <img src={optimizeProjectImage(project.images[index], { width: 2000, quality: 85 })} alt={`${project.title} – foto ${index + 1}`} draggable={false} decoding="async" className="pointer-events-none h-full w-full max-w-[1600px] select-none object-contain rounded-xl" />
+        </motion.div>
+        </AnimatePresence>
+        {index > 0 && <button type="button" aria-label="Imagem anterior em tela cheia" onClick={() => goTo(index - 1)} className="absolute left-0 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full border border-white/30 bg-black/70 p-3 hover:bg-primary focus-visible:outline-2 focus-visible:outline-white sm:left-4"><ChevronLeft size={24} /></button>}
+        {index < total - 1 && <button type="button" aria-label="Próxima imagem em tela cheia" onClick={() => goTo(index + 1)} className="absolute right-0 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full border border-white/30 bg-black/70 p-3 hover:bg-primary focus-visible:outline-2 focus-visible:outline-white sm:right-4"><ChevronRight size={24} /></button>}
+        </div>
+        <footer className="shrink-0 pt-4 text-center text-sm text-white/80" aria-live="polite" aria-atomic="true" onClick={(e) => e.stopPropagation()}>
+          Foto {index + 1} de {total}
+        </footer>
       </motion.div>
     </AnimatePresence>
   );
@@ -356,20 +179,56 @@ function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: ()
 /* ─── Project Modal (Luxury Blueprint View) ─── */
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const waText = encodeURIComponent(
-    `Olá! Tenho interesse no projeto "${project.title}" (${project.area}m²). Gostaria de agendar uma reunião com a equipe de engenharia para obter mais detalhes e orçamento.`
+    `Olá! Tenho interesse no projeto "${project.title}"${project.area > 0 ? ` (${project.area}m²)` : ""}. Gostaria de agendar uma reunião com a equipe de engenharia para obter mais detalhes e orçamento.`
   );
   const waUrl = `https://wa.me/5592981141243?text=${waText}`;
   const [currentImg, setCurrentImg] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const total = project.images.length;
 
+  useEffect(() => {
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const root = document.documentElement;
+    const previous = { overflow: body.style.overflow, position: body.style.position, top: body.style.top, width: body.style.width, paddingRight: body.style.paddingRight, rootOverflow: root.style.overflow, scrollBehavior: root.style.scrollBehavior };
+    const scrollbar = window.innerWidth - root.clientWidth;
+    if (scrollbar > 0) body.style.paddingRight = `${parseFloat(getComputedStyle(body).paddingRight) + scrollbar}px`;
+    root.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    return () => {
+      body.style.overflow = previous.overflow;
+      body.style.position = previous.position;
+      body.style.top = previous.top;
+      body.style.width = previous.width;
+      body.style.paddingRight = previous.paddingRight;
+      root.style.overflow = previous.rootOverflow;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, scrollY);
+      root.style.scrollBehavior = previous.scrollBehavior;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !lightbox) onClose();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose, lightbox]);
+
   const prev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentImg((i) => (i - 1 + total) % total);
+    setCurrentImg((i) => Math.max(0, i - 1));
   };
   const next = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentImg((i) => (i + 1) % total);
+    setCurrentImg((i) => Math.min(total - 1, i + 1));
   };
 
   const statusBadge = {
@@ -385,7 +244,10 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-secondary/80 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-secondary/90 overflow-y-auto overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`project-modal-title-${project.id}`}
           onClick={onClose}
         >
           <motion.div
@@ -398,25 +260,26 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           >
             {/* Gallery Top */}
             <div className="relative h-80 sm:h-96 overflow-hidden bg-secondary [clip-path:polygon(0_0,100%_0,100%_100%,0_100%)]">
-              {project.images.map((img, idx) => (
-                <img
-                  key={idx}
-                  src={img}
-                  alt={`${project.title} – foto ${idx + 1}`}
-                  onClick={() => setLightbox(true)}
-                  className={`absolute inset-0 w-full h-full object-cover cursor-zoom-in transition-opacity duration-500 ${
-                    idx === currentImg ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-                  }`}
-                />
-              ))}
+              <img
+                src={optimizeProjectImage(project.images[currentImg], { width: 1600, quality: 82 })}
+                alt={`${project.title} – foto ${currentImg + 1}`}
+                width={1600}
+                height={960}
+                fetchPriority="high"
+                decoding="async"
+                onClick={() => setLightbox(true)}
+                className="absolute inset-0 h-full w-full cursor-zoom-in object-cover"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/20 to-transparent pointer-events-none z-20" />
 
               {/* Fullscreen button */}
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setLightbox(true);
                 }}
+                aria-label="Visualizar imagem em tela cheia"
                 className="absolute top-5 left-5 bg-secondary/80 backdrop-blur-md text-white p-3 rounded-full hover:bg-primary transition-colors cursor-pointer z-30 border border-white/20"
                 title="Visualizar em tela cheia"
               >
@@ -425,7 +288,9 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
               {/* Close button */}
               <button
+                type="button"
                 onClick={onClose}
+                aria-label="Fechar detalhes do projeto"
                 className="absolute top-5 right-5 bg-secondary/80 backdrop-blur-md text-white p-3 rounded-full hover:bg-primary transition-colors cursor-pointer z-30 border border-white/20"
               >
                 <X size={18} />
@@ -434,18 +299,22 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               {/* Nav Arrows */}
               {total > 1 && (
                 <>
-                  <button
+                  {currentImg > 0 && <button
+                    type="button"
                     onClick={prev}
+                    aria-label="Ver imagem anterior"
                     className="absolute left-4 top-1/2 -translate-y-1/2 bg-secondary/80 backdrop-blur-md text-white p-3 rounded-full hover:bg-primary transition-colors cursor-pointer z-30 border border-white/20"
                   >
                     <ChevronLeft size={20} />
-                  </button>
-                  <button
+                  </button>}
+                  {currentImg < total - 1 && <button
+                    type="button"
                     onClick={next}
+                    aria-label="Ver próxima imagem"
                     className="absolute right-4 top-1/2 -translate-y-1/2 bg-secondary/80 backdrop-blur-md text-white p-3 rounded-full hover:bg-primary transition-colors cursor-pointer z-30 border border-white/20"
                   >
                     <ChevronRight size={20} />
-                  </button>
+                  </button>}
                 </>
               )}
 
@@ -472,13 +341,24 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               <div className="flex gap-2.5 px-6 py-3 bg-muted/40 border-b border-border/60 overflow-x-auto">
                 {project.images.map((img, i) => (
                   <button
+                    type="button"
                     key={i}
                     onClick={() => setCurrentImg(i)}
+                    aria-label={`Ver imagem ${i + 1}`}
+                    aria-current={i === currentImg ? "true" : undefined}
                     className={`shrink-0 w-20 h-14 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                       i === currentImg ? "border-primary scale-105" : "border-transparent opacity-60 hover:opacity-100"
                     }`}
                   >
-                    <img src={img} alt={`Miniatura ${i + 1}`} className="w-full h-full object-cover" />
+                    <img
+                      src={optimizeProjectImage(img, { width: 240, quality: 65 })}
+                      alt=""
+                      width={240}
+                      height={160}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
@@ -491,7 +371,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                   <MapPin size={15} />
                   <span>{project.location}</span>
                 </div>
-                <h2 className="text-3xl sm:text-4xl font-display font-bold text-secondary dark:text-foreground">
+                <h2 id={`project-modal-title-${project.id}`} className="text-3xl sm:text-4xl font-display font-bold text-secondary dark:text-foreground">
                   {project.title}
                 </h2>
               </div>
@@ -500,12 +380,12 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 bg-muted/30 border border-border/60 rounded-2xl">
                 <div className="text-center p-3 bg-white dark:bg-card rounded-xl border border-border/40 shadow-2xs">
                   <Maximize2 size={22} className="text-primary mx-auto mb-1.5" />
-                  <p className="font-display font-bold text-xl text-secondary dark:text-foreground">{project.area} m²</p>
+                  <p className="font-display font-bold text-xl text-secondary dark:text-foreground">{project.area > 0 ? `${project.area} m²` : "—"}</p>
                   <p className="text-[11px] text-muted-foreground uppercase font-semibold">Área Construída</p>
                 </div>
                 <div className="text-center p-3 bg-white dark:bg-card rounded-xl border border-border/40 shadow-2xs">
                   <Ruler size={22} className="text-primary mx-auto mb-1.5" />
-                  <p className="font-display font-bold text-xl text-secondary dark:text-foreground">{project.terrainWidth}m</p>
+                  <p className="font-display font-bold text-xl text-secondary dark:text-foreground">{project.terrainWidth > 0 ? `${project.terrainWidth}m` : "—"}</p>
                   <p className="text-[11px] text-muted-foreground uppercase font-semibold">Frente Mínima</p>
                 </div>
                 <div className="text-center p-3 bg-white dark:bg-card rounded-xl border border-border/40 shadow-2xs">
@@ -517,7 +397,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 </div>
                 <div className="text-center p-3 bg-white dark:bg-card rounded-xl border border-border/40 shadow-2xs">
                   <Layers size={22} className="text-primary mx-auto mb-1.5" />
-                  <p className="font-display font-bold text-xl text-secondary dark:text-foreground">{project.pavimentos}</p>
+                  <p className="font-display font-bold text-xl text-secondary dark:text-foreground">{project.pavimentos > 0 ? project.pavimentos : "—"}</p>
                   <p className="text-[11px] text-muted-foreground uppercase font-semibold">
                     {project.pavimentos === 1 ? "Pavimento" : "Pavimentos"}
                   </p>
@@ -577,8 +457,9 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
       {lightbox && (
         <Lightbox
-          src={project.images[currentImg]}
-          alt={`${project.title} – foto ${currentImg + 1}`}
+          project={project}
+          index={currentImg}
+          onChange={setCurrentImg}
           onClose={() => setLightbox(false)}
         />
       )}
@@ -589,21 +470,19 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 const ITEMS_PER_PAGE = 6;
 
 /* ─── Main Page ─── */
-export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[] }) {
-  if (false) return (
-    <>
-      <PageHeader title="Serviços de engenharia" subtitle="Soluções completas para construir, reformar, manter e acompanhar obras no Amazonas." breadcrumbs={[{ label: "Serviços" }]} bgClass="bg-secondary" />
-      <section className="bg-background py-20">
-        <div className="container mx-auto max-w-7xl px-6"><div className="mb-12 max-w-3xl"><p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Como podemos ajudar</p><h2 className="text-4xl font-display font-bold leading-tight text-foreground md:text-5xl">Engenharia, gestão e compromisso em cada etapa.</h2><p className="mt-5 text-lg leading-relaxed text-muted-foreground">A V.R. Lopes reúne serviços de construção, reformas, manutenção e engenharia técnica para clientes públicos e privados.</p></div><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">{[["Construção e Engenharia", "Obras públicas e institucionais, residências de alto padrão, projetos e obras comerciais e corporativas."], ["Reformas e Manutenção", "Prédios públicos, residências, condomínios, empresas, fachadas e tratamentos de infiltrações."], ["Serviços Técnicos", "Inspeções, vistorias, laudos, ART, relatórios, patologias construtivas e gerenciamento."], ["Serviços Complementares", "Fornecimento de materiais e logística de transporte relacionados ao serviço contratado."]].map(([title, description]) => <article key={title} className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm"><h3 className="mb-3 text-xl font-display font-bold text-secondary dark:text-foreground">{title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{description}</p></article>)}</div><Link href="/contato" className="mt-10 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-white hover:bg-primary/90">Solicitar análise técnica <ArrowRight size={17} /></Link></div>
-      </section>
-    </>
-  );
+export function ProjetosPage({
+  projects = [],
+  initialSearch = "",
+}: {
+  projects?: Project[];
+  initialSearch?: string;
+}) {
   const [category, setCategory] = useState("Todos");
   const [terrain, setTerrain] = useState("Qualquer");
   const [bedrooms, setBedrooms] = useState("Qualquer");
   const [floors, setFloors] = useState("Qualquer");
   const [status, setStatus] = useState("Qualquer");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [selected, setSelected] = useState<Project | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
@@ -632,6 +511,14 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
   });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const firstVisiblePage = Math.min(
+    Math.max(1, page - Math.floor(MAX_VISIBLE_PAGES / 2)),
+    Math.max(1, totalPages - MAX_VISIBLE_PAGES + 1),
+  );
+  const visiblePages = Array.from(
+    { length: Math.min(totalPages, MAX_VISIBLE_PAGES) },
+    (_, index) => firstVisiblePage + index,
+  );
   const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
   const resetFilters = () => {
@@ -675,7 +562,9 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
               {categories.map((cat) => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => handleCategoryChange(cat)}
+                  aria-pressed={category === cat}
                   className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
                     category === cat
                       ? "bg-primary text-white shadow-md shadow-primary/20"
@@ -691,7 +580,9 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
             <div className="flex items-center gap-3 shrink-0 justify-between sm:justify-end">
               <div className="relative flex-1 sm:w-64">
                 <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <label htmlFor="project-search" className="sr-only">Buscar projetos</label>
                 <input
+                  id="project-search"
                   type="text"
                   placeholder="Buscar por nome, bairro..."
                   value={search}
@@ -701,7 +592,10 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
               </div>
 
               <button
+                type="button"
                 onClick={() => setShowFilters(!showFilters)}
+                aria-expanded={showFilters}
+                aria-controls="project-filters"
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all cursor-pointer shrink-0 ${
                   showFilters || activeFilterCount > 0
                     ? "border-primary bg-primary/10 text-primary"
@@ -725,6 +619,7 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
           <AnimatePresence>
             {showFilters && (
               <motion.div
+                id="project-filters"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
@@ -837,16 +732,20 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
             {totalPages > 1 && (
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
+                  aria-label="Página anterior"
                   className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-secondary dark:text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:border-primary hover:text-primary transition-colors"
                 >
                   <ChevronLeft size={16} />
                 </button>
                 <span className="text-xs font-bold px-2">{page} / {totalPages}</span>
                 <button
+                  type="button"
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
+                  aria-label="Próxima página"
                   className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-secondary dark:text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:border-primary hover:text-primary transition-colors"
                 >
                   <ChevronRight size={16} />
@@ -859,17 +758,30 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
             <div className="text-center py-24 bg-muted/20 border border-dashed border-border rounded-3xl p-12">
               <Compass size={48} className="text-primary/40 mx-auto mb-4" />
               <h3 className="text-2xl font-display font-bold text-secondary dark:text-foreground mb-2">
-                Nenhum projeto encontrado
+                {projects.length === 0 ? "Catálogo em atualização" : "Nenhum projeto encontrado"}
               </h3>
               <p className="text-muted-foreground text-sm max-w-md mx-auto mb-6">
-                Tente ajustar seus termos de busca ou filtros para visualizar outras opções em nosso catálogo.
+                {projects.length === 0
+                  ? "Novos projetos serão publicados pela equipe conforme o conteúdo oficial for cadastrado no painel administrativo."
+                  : "Tente ajustar seus termos de busca ou filtros para visualizar outras opções em nosso catálogo."}
               </p>
-              <button
-                onClick={resetFilters}
-                className="bg-primary text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-full hover:bg-primary/90 transition-colors cursor-pointer"
-              >
-                Limpar Filtros
-              </button>
+              {projects.length === 0 ? (
+                <a
+                  href="https://wa.me/5592981141243?text=Ol%C3%A1!%20Gostaria%20de%20conhecer%20o%20cat%C3%A1logo%20de%20projetos."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex rounded-full bg-primary px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-primary/90"
+                >
+                  Fale conosco
+                </a>
+              ) : (
+                <button
+                  onClick={resetFilters}
+                  className="cursor-pointer rounded-full bg-primary px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-primary/90"
+                >
+                  Limpar filtros
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
@@ -885,9 +797,15 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
                   {/* Top Image Frame */}
                   <div>
                     <div className="relative h-64 w-full overflow-hidden bg-secondary">
+                      <button type="button" onClick={() => setSelected(project)} aria-label={`Abrir projeto ${project.title} pela imagem`} className="absolute inset-0 z-20 cursor-pointer focus-visible:outline-4 focus-visible:outline-primary focus-visible:-outline-offset-4" />
                       <img
-                        src={project.images[0]}
-                        alt={project.title}
+                        src={optimizeProjectImage(project.images[0], { width: 900, quality: 72 })}
+                        alt={`${project.title} — imagem principal`}
+                        width={900}
+                        height={576}
+                        loading="lazy"
+                        decoding="async"
+                        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                         className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 opacity-90 group-hover:opacity-100"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/30 to-transparent" />
@@ -925,11 +843,11 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
                     <div className="grid grid-cols-4 gap-2 py-3 px-6 bg-muted/40 border-b border-border/50 text-center">
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold">Área</p>
-                        <p className="font-display font-bold text-sm text-secondary dark:text-foreground">{project.area}m²</p>
+                        <p className="font-display font-bold text-sm text-secondary dark:text-foreground">{project.area > 0 ? `${project.area}m²` : "—"}</p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold">Lote</p>
-                        <p className="font-display font-bold text-sm text-secondary dark:text-foreground">{project.terrainWidth}m</p>
+                        <p className="font-display font-bold text-sm text-secondary dark:text-foreground">{project.terrainWidth > 0 ? `${project.terrainWidth}m` : "—"}</p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold">Quartos</p>
@@ -937,7 +855,7 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold">Pav.</p>
-                        <p className="font-display font-bold text-sm text-secondary dark:text-foreground">{project.pavimentos}</p>
+                        <p className="font-display font-bold text-sm text-secondary dark:text-foreground">{project.pavimentos > 0 ? project.pavimentos : "—"}</p>
                       </div>
                     </div>
 
@@ -962,6 +880,8 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
                   {/* Card Button */}
                   <div className="px-6 pb-6 pt-0">
                     <button
+                      type="button"
+                      aria-label={`Abrir detalhes de ${project.title}`}
                       onClick={() => setSelected(project)}
                       className="w-full inline-flex items-center justify-between gap-3 bg-secondary text-white font-semibold pl-6 pr-2 py-2 rounded-full hover:bg-primary transition-all group/btn cursor-pointer shadow-sm text-xs sm:text-sm"
                     >
@@ -970,6 +890,13 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
                         <ArrowRight size={14} />
                       </div>
                     </button>
+                    <Link
+                      href={`/projetos/${project.slug}`}
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    >
+                      Abrir página pública do projeto
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
                   </div>
                 </motion.div>
               ))}
@@ -980,16 +907,21 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
           {totalPages > 1 && (
             <div className="mt-14 flex justify-center items-center gap-3">
               <button
+                  type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
+                  aria-label="Página anterior"
                 className="px-5 py-2.5 rounded-full border border-border text-xs font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:border-primary hover:text-primary transition-colors cursor-pointer"
               >
                 Anterior
               </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              {visiblePages.map((p) => (
                 <button
                   key={p}
+                  type="button"
                   onClick={() => setPage(p)}
+                  aria-label={`Ir para a página ${p}`}
+                  aria-current={page === p ? "page" : undefined}
                   className={`w-10 h-10 rounded-full font-bold text-xs transition-all cursor-pointer ${
                     page === p
                       ? "bg-primary text-white shadow-md shadow-primary/20"
@@ -1000,8 +932,10 @@ export function ProjetosPage({ projects = PROJECTS_DATA }: { projects?: Project[
                 </button>
               ))}
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
+                aria-label="Próxima página"
                 className="px-5 py-2.5 rounded-full border border-border text-xs font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:border-primary hover:text-primary transition-colors cursor-pointer"
               >
                 Próxima

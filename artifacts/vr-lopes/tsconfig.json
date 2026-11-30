@@ -1,5 +1,4 @@
 {
-  "extends": "../../tsconfig.base.json",
   "include": [
     "next-env.d.ts",
     "src/**/*"
@@ -11,13 +10,25 @@
     "**/*.test.ts"
   ],
   "compilerOptions": {
-    "noEmit": true,
-    "jsx": "preserve",
+    "target": "es2022",
     "lib": [
       "esnext",
       "dom",
       "dom.iterable"
     ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "strictNullChecks": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ],
+    "customConditions": [
+      "workspace"
+    ],
+    "noEmit": true,
+    "jsx": "preserve",
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "moduleResolution": "bundler",
@@ -41,10 +52,5 @@
         "name": "next"
       }
     ]
-  },
-  "references": [
-    {
-      "path": "../../lib/api-client-react"
-    }
-  ]
+  }
 }

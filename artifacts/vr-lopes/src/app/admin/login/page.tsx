@@ -4,9 +4,20 @@ import { useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { login } from "../actions";
-import { ShieldCheck, ArrowRight, Eye, EyeOff, Building2, ArrowLeft, Loader2 } from "lucide-react";
+import {
+  ShieldCheck,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Building2,
+  ArrowLeft,
+  Loader2,
+  Mail,
+  Lock,
+} from "lucide-react";
 
 export default function AdminLoginPage() {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -15,8 +26,8 @@ export default function AdminLoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password) {
-      setError("Por favor, insira a senha.");
+    if (!email.trim() || !password) {
+      setError("Informe seu e-mail e sua senha.");
       return;
     }
 
@@ -24,14 +35,14 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      const res = await login(password);
+      const res = await login(email, password);
       if (res.success) {
         startTransition(() => {
           router.push("/admin");
           router.refresh();
         });
       } else {
-        setError(res.error || "Senha incorreta ou acesso negado.");
+        setError(res.error || "E-mail ou senha incorretos.");
         setLoading(false);
       }
     } catch {
@@ -41,7 +52,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-12 relative select-none">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-12 relative select-none">
       {/* Background Decorativo Sutil */}
       <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-60 pointer-events-none" />
 
@@ -55,7 +66,7 @@ export default function AdminLoginPage() {
             VR Lopes Engenharia
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Painel de Controle e Gestão de Obras
+            Área do Integrante e Gestão de Obras
           </p>
         </div>
 
@@ -63,31 +74,67 @@ export default function AdminLoginPage() {
         <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xl shadow-slate-200/50 p-6 sm:p-8">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 mb-6 pb-4 border-b border-slate-100">
             <ShieldCheck size={16} className="text-primary" />
-            <span>Acesso Restrito</span>
+            <span>Acesso Exclusivo para Integrantes</span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label htmlFor="pass" className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                Senha de Acesso
+              <label
+                htmlFor="admin-email"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-600"
+              >
+                E-mail
               </label>
               <div className="relative">
+                <Mail
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                />
+                <input
+                  type="email"
+                  id="admin-email"
+                  name="email"
+                  placeholder="integrante@vrlopes.com.br"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-slate-50/70 border border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
+                  disabled={loading}
+                  autoFocus
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-600"
+              >
+                Senha
+              </label>
+              <div className="relative">
+                <Lock
+                  size={16}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                />
                 <input
                   type={showPassword ? "text" : "password"}
-                  id="pass"
-                  placeholder="Digite sua senha de administrador"
+                  id="admin-password"
+                  name="password"
+                  placeholder="Digite sua senha"
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-50/70 border border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl py-3 pl-4 pr-11 text-sm focus:outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
+                  className="w-full bg-slate-50/70 border border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl py-3 pl-10 pr-11 text-sm focus:outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
                   disabled={loading}
-                  autoFocus
+                  required
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
                   disabled={loading}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -133,7 +180,6 @@ export default function AdminLoginPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
-
