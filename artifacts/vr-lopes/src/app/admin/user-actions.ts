@@ -313,6 +313,13 @@ export async function changeOwnPassword(
     return { success: false, error: "Sessão expirada." };
   }
 
+  if (current.id === 0) {
+    return {
+      success: false,
+      error: "No modo desenvolvimento sem login, entre com uma conta real para alterar a própria senha.",
+    };
+  }
+
   const parsed = passwordSchema.safeParse(newPassword);
   if (!parsed.success) {
     return {

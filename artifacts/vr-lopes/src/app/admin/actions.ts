@@ -28,6 +28,14 @@ const LOGIN_WINDOW_SECONDS = 15 * 60;
 const MAX_LOGIN_ATTEMPTS_PER_IP = 5;
 const MAX_LOGIN_ATTEMPTS_PER_EMAIL = 8;
 
+function isLocalDevAuthBypassEnabled(): boolean {
+  return (
+    process.env.NODE_ENV === "development" &&
+    !process.env.VERCEL &&
+    process.env.ADMIN_DEV_BYPASS_LOGIN?.trim() === "true"
+  );
+}
+
 function getSessionSecret(): string | null {
   const sessionSecret = process.env.ADMIN_SESSION_SECRET?.trim();
   if (!sessionSecret || sessionSecret.length < 32) return null;
@@ -270,6 +278,15 @@ export async function logout() {
 }
 
 export async function getCurrentAdmin(): Promise<AdminSessionUser | null> {
+  if (isLocalDevAuthBypassEnabled()) {
+    return {
+      id: 0,
+      name: "Dev Local (Sem Login)",
+      email: "dev@localhost",
+      role: "owner",
+    };
+  }
+
   const sessionSecret = getSessionSecret();
   if (!sessionSecret) return null;
 
