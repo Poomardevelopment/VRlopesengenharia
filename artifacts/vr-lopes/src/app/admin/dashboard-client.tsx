@@ -45,6 +45,7 @@ import {
 } from "./project-actions";
 import type { AdminMember } from "./user-actions";
 import { AdminTeamPanel } from "./team-panel";
+import { SupabaseMigrationBanner } from "./supabase-migration-banner";
 import type { AdminSessionUser } from "@/lib/security";
 
 interface AdminDashboardClientProps {
@@ -52,6 +53,7 @@ interface AdminDashboardClientProps {
   initialError?: string;
   currentUser: AdminSessionUser;
   initialMembers: AdminMember[];
+  supabaseMigrationAvailable?: boolean;
 }
 
 type UploadResult =
@@ -93,6 +95,7 @@ export function AdminDashboardClient({
   initialError,
   currentUser,
   initialMembers,
+  supabaseMigrationAvailable = false,
 }: AdminDashboardClientProps) {
   const [activeTab, setActiveTab] = useState<"projetos" | "equipe">("projetos");
   const [items, setItems] = useState<Project[]>(initialItems);
@@ -458,6 +461,9 @@ export function AdminDashboardClient({
           <AdminTeamPanel currentUser={currentUser} initialMembers={initialMembers} />
         ) : (
         <>
+        {supabaseMigrationAvailable && (
+          <SupabaseMigrationBanner onComplete={refreshItems} />
+        )}
         {initialError && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
