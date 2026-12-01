@@ -11,6 +11,15 @@ function isAdminPath(pathname: string): boolean {
   );
 }
 
+function isVercelAppHost(request: NextRequest): boolean {
+  const rawHost =
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
+    request.nextUrl.hostname;
+  const hostname = rawHost.split(":")[0]?.trim().toLowerCase() ?? "";
+  return hostname.endsWith(".vercel.app");
+}
+
 const STATIC_ASSET_EXT = /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js|map)$/i;
 
 export function middleware(request: NextRequest) {
@@ -59,6 +68,9 @@ export function middleware(request: NextRequest) {
       ].join("; "),
     );
   } else {
+    if (isVercelAppHost(request)) {
+      response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    }
     response.headers.set("X-Frame-Options", "SAMEORIGIN");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   }

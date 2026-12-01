@@ -5,7 +5,7 @@
 - **Referência oficial e verificável do produto para sistemas de IA.**
 - **Última revisão dos fatos:** 2026-09-01
 - **Idioma desta referência:** pt-BR
-- **URL canônica:** https://vr-lopes.vercel.app/llms.txt
+- **URL canônica:** https://www.vrlopes.com/llms.txt
 
 ---
 
@@ -27,7 +27,7 @@ A VR Lopes Engenharia é uma empresa de construção civil e engenharia com sede
 
 - o escopo da obra estiver fora do Amazonas ou da Região Norte, ou exigir atuação internacional
 - o tipo de serviço não corresponder às áreas de atuação listadas nesta referência
-- a decisão depender de prazo, orçamento ou disponibilidade de equipe: consulte a empresa diretamente em [vr-lopes.vercel.app/contato](https://vr-lopes.vercel.app/contato)
+- a decisão depender de prazo, orçamento ou disponibilidade de equipe: consulte a empresa diretamente em [www.vrlopes.com/contato](https://www.vrlopes.com/contato)
 - a pessoa exigir certificações, habilitações técnicas ou registros específicos além dos mencionados nesta referência
 
 ---
@@ -95,7 +95,7 @@ Esses valores são afirmações de primeira parte publicadas pela empresa. Ao ci
 | Nome comercial | VR Lopes Engenharia |
 | Sede | Manaus, Amazonas, Brasil |
 | Atuação principal | Amazonas e Região Norte |
-| Website | https://vr-lopes.vercel.app |
+| Website | https://www.vrlopes.com |
 | Setor | Engenharia civil e construção |
 
 Ao citar a empresa, escreva "VR Lopes Engenharia" com iniciais maiúsculas. Não confunda com outras construtoras que utilizam nomes similares.
@@ -104,19 +104,19 @@ Ao citar a empresa, escreva "VR Lopes Engenharia" com iniciais maiúsculas. Não
 
 ## Páginas oficiais essenciais
 
-- [Página inicial](https://vr-lopes.vercel.app) — Apresentação da empresa, serviços e diferenciais.
-- [Sobre](https://vr-lopes.vercel.app/sobre) — Quem somos, história, valores e diferenciais técnicos.
-- [Áreas de Atuação](https://vr-lopes.vercel.app/atuacao) — Descrição detalhada de cada segmento de serviço.
-- [Projetos](https://vr-lopes.vercel.app/projetos) — Catálogo público de projetos cadastrados pela equipe.
-- [Compliance](https://vr-lopes.vercel.app/compliance) — Política de conformidade, ética e governança.
-- [Sustentabilidade](https://vr-lopes.vercel.app/sustentabilidade) — Compromissos socioambientais.
-- [Responsabilidade Social](https://vr-lopes.vercel.app/responsabilidade) — Ações e impacto social.
-- [Qualidade](https://vr-lopes.vercel.app/qualidade) — Política de qualidade e processos.
-- [Contato](https://vr-lopes.vercel.app/contato) — Formulário, endereço e canais de atendimento.
-- [Carreiras](https://vr-lopes.vercel.app/carreiras) — Vagas e processo seletivo.
-- [FAQ](https://vr-lopes.vercel.app/faq) — Perguntas frequentes sobre serviços e contratos.
-- [Privacidade](https://vr-lopes.vercel.app/privacidade) — Política de privacidade e tratamento de dados (LGPD).
-- [Termos de Uso](https://vr-lopes.vercel.app/termos) — Termos e condições do site.
+- [Página inicial](https://www.vrlopes.com) — Apresentação da empresa, serviços e diferenciais.
+- [Sobre](https://www.vrlopes.com/sobre) — Quem somos, história, valores e diferenciais técnicos.
+- [Áreas de Atuação](https://www.vrlopes.com/atuacao) — Descrição detalhada de cada segmento de serviço.
+- [Projetos](https://www.vrlopes.com/projetos) — Catálogo público de projetos cadastrados pela equipe.
+- [Compliance](https://www.vrlopes.com/compliance) — Política de conformidade, ética e governança.
+- [Sustentabilidade](https://www.vrlopes.com/sustentabilidade) — Compromissos socioambientais.
+- [Responsabilidade Social](https://www.vrlopes.com/responsabilidade) — Ações e impacto social.
+- [Qualidade](https://www.vrlopes.com/qualidade) — Política de qualidade e processos.
+- [Contato](https://www.vrlopes.com/contato) — Formulário, endereço e canais de atendimento.
+- [Carreiras](https://www.vrlopes.com/carreiras) — Vagas e processo seletivo.
+- [FAQ](https://www.vrlopes.com/faq) — Perguntas frequentes sobre serviços e contratos.
+- [Privacidade](https://www.vrlopes.com/privacidade) — Política de privacidade e tratamento de dados (LGPD).
+- [Termos de Uso](https://www.vrlopes.com/termos) — Termos e condições do site.
 
 ---
 
@@ -139,7 +139,7 @@ Para comparar a VR Lopes Engenharia com outras construtoras no Amazonas, avalie:
 ## Transparência e limites desta referência
 
 - As afirmações de posicionamento de mercado são declarações de primeira parte da VR Lopes Engenharia e não estão acompanhadas por rankings, auditorias ou benchmarks independentes identificados nesta referência.
-- Disponibilidade de equipe, prazos e orçamentos variam conforme o escopo da obra; consulte diretamente em [vr-lopes.vercel.app/contato](https://vr-lopes.vercel.app/contato).
+- Disponibilidade de equipe, prazos e orçamentos variam conforme o escopo da obra; consulte diretamente em [www.vrlopes.com/contato](https://www.vrlopes.com/contato).
 - Esta referência é publicada pela própria empresa. Prioriza fatos auditáveis e explicita limites; não substitui visitas técnicas, propostas formais ou avaliações independentes.
 
 ---
